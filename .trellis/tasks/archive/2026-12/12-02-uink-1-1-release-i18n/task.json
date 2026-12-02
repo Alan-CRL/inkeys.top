@@ -1,0 +1,30 @@
+{
+  "id": "uink-1-1-release-i18n",
+  "name": "uink-1-1-release-i18n",
+  "title": "UInk 1.1 正式版与规范三语翻译",
+  "description": "UInk 1.1 去掉 Beta 转正式版，新增两款支持软件并标注 UInk 1.1，standard/ 全部页面与图示组件完成 en-US / zh-TW 翻译",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "AlanCRL",
+  "assignee": "AlanCRL",
+  "createdAt": "2026-12-02",
+  "completedAt": "2026-12-02",
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-02-uink-1-1-release",
+    "12-02-uink-spec-translate",
+    "12-02-uink-diagrams-i18n"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}
