@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { polylinePath, sweepPath, type InkPoint, type Point } from '../geometry'
 
@@ -23,25 +25,72 @@ const ERASE_PTS: InkPoint[] = [
 const ERASE = sweepPath(ERASE_PTS, { shape: 1, aspect: 2 / 3, orientation: 0 })
 
 const STREAM = [
-  { n: 1, name: '笔迹 A', field: 'inkType 1', ink: 'blue', note: '在 Erase 之前：被擦断' },
-  { n: 2, name: 'Erase', field: 'inkType 0', ink: 'eraser', note: '只作用于它之前的内容' },
-  { n: 3, name: '笔迹 B', field: 'inkType 1', ink: 'red', note: '在 Erase 之后：不受影响' },
+  { n: 1, field: 'inkType 1', ink: 'blue' },
+  { n: 2, field: 'inkType 0', ink: 'eraser' },
+  { n: 3, field: 'inkType 1', ink: 'red' },
 ]
+
+// stream 按 STREAM 的顺序排列
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  streamLabel: string
+  stream: { name: string, note: string }[]
+  svgAria: string
+  legend: string
+}> = {
+  'zh-CN': {
+    title: 'Erase 只擦之前的内容',
+    desc: 'Erase 按对象流顺序，只作用于同一 Canvas 中排在它前面的 Ink 与 Shape；之后写下的笔迹即使经过同一位置也不受影响（INK-11）。',
+    streamLabel: '对象流中的顺序',
+    stream: [
+      { name: '笔迹 A', note: '在 Erase 之前：被擦断' },
+      { name: 'Erase', note: '只作用于它之前的内容' },
+      { name: '笔迹 B', note: '在 Erase 之后：不受影响' },
+    ],
+    svgAria: '画面：蓝色笔迹 A 在橡皮扫过的地方断开；红色笔迹 B 写在 Erase 之后，穿过同一区域仍然完整。灰色区域是橡皮扫过的地方。',
+    legend: '灰色区域：Erase 扫过的地方（示意，本身不显示）',
+  },
+  'zh-TW': {
+    title: 'Erase 只擦除之前的內容',
+    desc: 'Erase 依物件串流順序，只作用於同一 Canvas 中排在它前面的 Ink 與 Shape；之後寫下的筆跡即使經過同一位置也不受影響（INK-11）。',
+    streamLabel: '物件串流中的順序',
+    stream: [
+      { name: '筆跡 A', note: '在 Erase 之前：被擦斷' },
+      { name: 'Erase', note: '只作用於它之前的內容' },
+      { name: '筆跡 B', note: '在 Erase 之後：不受影響' },
+    ],
+    svgAria: '畫面：藍色筆跡 A 在橡皮擦掃過的地方斷開；紅色筆跡 B 寫在 Erase 之後，穿過同一區域仍然完整。灰色區域是橡皮擦掃過的地方。',
+    legend: '灰色區域：Erase 掃過的地方（示意，本身不顯示）',
+  },
+  'en-US': {
+    title: 'Erase only affects earlier content',
+    desc: 'Erase follows object stream order and only affects the Ink and Shapes before it in the same Canvas; strokes written later are not affected, even where they cross the same spot (INK-11).',
+    streamLabel: 'Order in the object stream',
+    stream: [
+      { name: 'Stroke A', note: 'Before Erase: erased through' },
+      { name: 'Erase', note: 'Affects only earlier content' },
+      { name: 'Stroke B', note: 'After Erase: unaffected' },
+    ],
+    svgAria: 'Canvas: blue stroke A is broken where the eraser swept; red stroke B, written after Erase, crosses the same area and stays whole. The gray area is where the eraser swept.',
+    legend: 'Gray area: where Erase swept (illustration only; not displayed)',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
 
 const uid = useId()
 </script>
 
 <template>
-  <UInkFigure
-    title="Erase 只擦之前的内容"
-    desc="Erase 按对象流顺序，只作用于同一 Canvas 中排在它前面的 Ink 与 Shape；之后写下的笔迹即使经过同一位置也不受影响（INK-11）。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="ueo">
-      <ol class="ueo-stream" aria-label="对象流中的顺序">
-        <li v-for="item in STREAM" :key="item.n" class="ueo-chip" :data-ink="item.ink">
-          <span class="ueo-chip__name"><span class="ueo-chip__n">{{ item.n }}</span>{{ item.name }}</span>
+      <ol class="ueo-stream" :aria-label="t.streamLabel">
+        <li v-for="(item, i) in STREAM" :key="item.n" class="ueo-chip" :data-ink="item.ink">
+          <span class="ueo-chip__name"><span class="ueo-chip__n">{{ item.n }}</span>{{ t.stream[i].name }}</span>
           <code class="uf-code">{{ item.field }}</code>
-          <span class="ueo-chip__note">{{ item.note }}</span>
+          <span class="ueo-chip__note">{{ t.stream[i].note }}</span>
         </li>
       </ol>
 
@@ -49,7 +98,7 @@ const uid = useId()
         class="ueo-canvas"
         viewBox="0 0 300 140"
         role="img"
-        aria-label="画面：蓝色笔迹 A 在橡皮扫过的地方断开；红色笔迹 B 写在 Erase 之后，穿过同一区域仍然完整。灰色区域是橡皮扫过的地方。"
+        :aria-label="t.svgAria"
       >
         <defs>
           <!-- 擦除效果用遮罩表示：橡皮扫过的区域从 A 上挖掉（具体是裁剪还是透明由软件决定） -->
@@ -65,7 +114,7 @@ const uid = useId()
       </svg>
 
       <p class="ueo-legend">
-        <span class="ueo-key">灰色区域：Erase 扫过的地方（示意，本身不显示）</span>
+        <span class="ueo-key">{{ t.legend }}</span>
       </p>
     </div>
   </UInkFigure>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { num, rotatePoint, shapePath, type Point, type ShapeGeometry } from '../geometry'
 
@@ -9,12 +12,15 @@ interface Label {
   anchor?: 'start' | 'middle' | 'end'
   rotate?: number
   field?: boolean
+  // 需要翻译的标注：显示 COPY 中对应的文字，忽略 text
+  copy?: 'closed'
 }
+
+type ShapeName = 'Line' | 'Polyline' | 'Rectangle' | 'Square' | 'Ellipse' | 'Circle' | 'Polygon'
 
 interface Panel {
   type: number
-  name: string
-  fields: string
+  name: ShapeName
   d: string
   // 标注用的线稿（尺寸线、半径、旋转弧）
   guides: string
@@ -40,7 +46,7 @@ const PANELS: Panel[] = []
 {
   const g: ShapeGeometry = { points: [{ x: 44, y: 124 }, { x: 178, y: 46 }] }
   PANELS.push({
-    type: 0, name: 'Line', fields: 'points：2 个点', d: shapePath(0, g), guides: '',
+    type: 0, name: 'Line', d: shapePath(0, g), guides: '',
     dots: g.points!, labels: [{ x: 14, y: 26, text: 'points', field: true }, ...pointLabels(g.points!, [{ x: -4, y: 22 }, { x: 4, y: -12 }])],
   })
 }
@@ -49,7 +55,7 @@ const PANELS: Panel[] = []
 {
   const g: ShapeGeometry = { points: [{ x: 30, y: 118 }, { x: 80, y: 56 }, { x: 132, y: 116 }, { x: 188, y: 54 }] }
   PANELS.push({
-    type: 1, name: 'Polyline', fields: 'points：至少 2 个点', d: shapePath(1, g), guides: '',
+    type: 1, name: 'Polyline', d: shapePath(1, g), guides: '',
     dots: g.points!, labels: [{ x: 14, y: 26, text: 'points', field: true }, ...pointLabels(g.points!, [{ x: 0, y: 22 }, { x: 0, y: -12 }, { x: 0, y: 22 }, { x: 0, y: -12 }])],
   })
 }
@@ -58,12 +64,12 @@ const PANELS: Panel[] = []
 {
   const g: ShapeGeometry = { points: [{ x: 48, y: 124 }, { x: 108, y: 40 }, { x: 178, y: 118 }] }
   PANELS.push({
-    type: 6, name: 'Polygon', fields: 'points：至少 3 个点，自动闭合', d: shapePath(6, g), guides: '',
+    type: 6, name: 'Polygon', d: shapePath(6, g), guides: '',
     dots: g.points!,
     labels: [
       { x: 14, y: 26, text: 'points', field: true },
       ...pointLabels(g.points!, [{ x: -12, y: 16 }, { x: 0, y: -12 }, { x: 14, y: 14 }]),
-      { x: 113, y: 142, text: '自动闭合', anchor: 'middle' },
+      { x: 113, y: 142, text: '', copy: 'closed', anchor: 'middle' },
     ],
   })
 }
@@ -76,7 +82,7 @@ const PANELS: Panel[] = []
   const t = 80 - 36
   const b = 80 + 36
   PANELS.push({
-    type: 2, name: 'Rectangle', fields: 'centerX/Y、width、height、rotation、圆角', d: shapePath(2, g),
+    type: 2, name: 'Rectangle', d: shapePath(2, g),
     guides: `M${l} ${t - 12} H${r} M${l} ${t - 16} v8 M${r} ${t - 16} v8 M${l - 12} ${t} V${b} M${l - 16} ${t} h8 M${l - 16} ${b} h8`,
     // 右下角的圆角半径：横向 cornerRadiusX、纵向 cornerRadiusY
     dashed: `M${r - 26} ${b} V${b - 16} H${r}`,
@@ -99,7 +105,7 @@ const PANELS: Panel[] = []
   const br = rotatePoint({ x: c.x + 38, y: c.y + 38 }, c, rot)
   const mid = rotatePoint({ x: c.x, y: c.y + 56 }, c, rot)
   PANELS.push({
-    type: 3, name: 'Square', fields: 'centerX/Y、size、rotation', d: shapePath(3, g),
+    type: 3, name: 'Square', d: shapePath(3, g),
     guides: `${arc(c, 66, rot)} M${c.x} ${c.y} L${P(rotatePoint({ x: c.x + 66, y: c.y }, c, rot))}`,
     dashed: `M${c.x} ${c.y} H${c.x + 72}`,
     dots: [c, bl, br],
@@ -122,7 +128,7 @@ const PANELS: Panel[] = []
   const wl = rotatePoint({ x: c.x - 38, y: c.y - 7 }, c, rot)
   const hl = rotatePoint({ x: c.x + 7, y: c.y + 22 }, c, rot)
   PANELS.push({
-    type: 4, name: 'Ellipse', fields: 'centerX/Y、width、height、rotation', d: shapePath(4, g),
+    type: 4, name: 'Ellipse', d: shapePath(4, g),
     guides: `M${P(a0)} L${P(a1)} M${P(b0)} L${P(b1)} ${arc(c, 58, rot)}`,
     dashed: `M${c.x} ${c.y} H${c.x + 92}`,
     dots: [c],
@@ -139,7 +145,7 @@ const PANELS: Panel[] = []
   const c = { x: 110, y: 72 }
   const g: ShapeGeometry = { centerX: c.x, centerY: c.y, radius: 50 }
   PANELS.push({
-    type: 5, name: 'Circle', fields: 'centerX/Y、radius', d: shapePath(5, g),
+    type: 5, name: 'Circle', d: shapePath(5, g),
     guides: `M${c.x} ${c.y} H${c.x + 50}`,
     dots: [c],
     labels: [
@@ -151,16 +157,74 @@ const PANELS: Panel[] = []
 
 // 按 shapeType 排序：Line、Polyline、Rectangle、Square、Ellipse、Circle、Polygon
 PANELS.sort((a, b) => a.type - b.type)
+
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  label: (type: number, name: string, fields: string) => string
+  closed: string
+  fields: Record<ShapeName, string>
+}> = {
+  'zh-CN': {
+    title: '七种几何',
+    desc: 'Shape 的坐标都是 Canvas 绝对坐标；rotation 为弧度、顺时针为正，绕中心旋转。',
+    label: (type, name, fields) => `shapeType ${type} ${name}：${fields}`,
+    closed: '自动闭合',
+    fields: {
+      Line: 'points：2 个点',
+      Polyline: 'points：至少 2 个点',
+      Rectangle: 'centerX/Y、width、height、rotation、圆角',
+      Square: 'centerX/Y、size、rotation',
+      Ellipse: 'centerX/Y、width、height、rotation',
+      Circle: 'centerX/Y、radius',
+      Polygon: 'points：至少 3 个点，自动闭合',
+    },
+  },
+  'zh-TW': {
+    title: '七種幾何',
+    desc: 'Shape 的座標都是 Canvas 絕對座標；rotation 以弧度表示、順時針為正，繞中心旋轉。',
+    label: (type, name, fields) => `shapeType ${type} ${name}：${fields}`,
+    closed: '自動閉合',
+    fields: {
+      Line: 'points：2 個點',
+      Polyline: 'points：至少 2 個點',
+      Rectangle: 'centerX/Y、width、height、rotation、圓角',
+      Square: 'centerX/Y、size、rotation',
+      Ellipse: 'centerX/Y、width、height、rotation',
+      Circle: 'centerX/Y、radius',
+      Polygon: 'points：至少 3 個點，自動閉合',
+    },
+  },
+  'en-US': {
+    title: 'Seven geometries',
+    desc: 'Shape coordinates are absolute Canvas coordinates; rotation is in radians, clockwise positive, around the center.',
+    label: (type, name, fields) => `shapeType ${type} ${name}: ${fields}`,
+    closed: 'closes automatically',
+    fields: {
+      Line: 'points: 2 points',
+      Polyline: 'points: at least 2 points',
+      Rectangle: 'centerX/Y, width, height, rotation, corner radii',
+      Square: 'centerX/Y, size, rotation',
+      Ellipse: 'centerX/Y, width, height, rotation',
+      Circle: 'centerX/Y, radius',
+      Polygon: 'points: at least 3 points, closed automatically',
+    },
+  },
+}
+
+const locale = useLocale()
+// 命名为 tr 而不是 t：上方 Rectangle 一段用 t 表示上边的 y
+const tr = computed(() => COPY[locale.value])
 </script>
 
 <template>
   <UInkFigure
-    title="七种几何"
-    desc="Shape 的坐标都是 Canvas 绝对坐标；rotation 为弧度、顺时针为正，绕中心旋转。"
+    :title="tr.title"
+    :desc="tr.desc"
   >
     <div class="usg">
       <figure v-for="p in PANELS" :key="p.type" class="uf-panel">
-        <svg viewBox="0 0 220 156" role="img" :aria-label="`shapeType ${p.type} ${p.name}：${p.fields}`">
+        <svg viewBox="0 0 220 156" role="img" :aria-label="tr.label(p.type, p.name, tr.fields[p.name])">
           <path :d="p.d" class="usg-shape" />
           <path v-if="p.guides" :d="p.guides" class="uf-art uf-art--thin" />
           <path v-if="p.dashed" :d="p.dashed" class="uf-art uf-art--thin uf-art--dash" />
@@ -174,11 +238,11 @@ PANELS.sort((a, b) => a.type - b.type)
             :transform="l.rotate ? `rotate(${num(l.rotate)} ${num(l.x)} ${num(l.y)})` : undefined"
             class="uf-text usg-label"
             :class="{ 'uf-mono': l.field }"
-          >{{ l.text }}</text>
+          >{{ l.copy ? tr[l.copy] : l.text }}</text>
         </svg>
         <figcaption class="uf-panel__cap">
           <span class="uf-panel__name"><code class="uf-code">{{ p.type }}</code> {{ p.name }}</span>
-          <span>{{ p.fields }}</span>
+          <span>{{ tr.fields[p.name] }}</span>
         </figcaption>
       </figure>
     </div>

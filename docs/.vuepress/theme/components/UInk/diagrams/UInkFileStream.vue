@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
 interface Block {
@@ -9,9 +12,9 @@ interface Block {
 }
 
 // 两个 Canvas 作用域；内容块的颜色只用于区分块类型（Ink 蓝、Shape 绿、Media 黄、Clear 红）
-const SCOPES: { canvas: string, blocks: Block[] }[] = [
+const SCOPES: { page: number, blocks: Block[] }[] = [
   {
-    canvas: '第 1 页',
+    page: 1,
     blocks: [
       { name: 'Ink', type: 3, ink: 'blue' },
       { name: 'Shape', type: 5, ink: 'green' },
@@ -19,7 +22,7 @@ const SCOPES: { canvas: string, blocks: Block[] }[] = [
     ],
   },
   {
-    canvas: '第 2 页',
+    page: 2,
     blocks: [
       { name: 'Ink', type: 3, ink: 'blue' },
       { name: 'Clear', type: 6, ink: 'red' },
@@ -27,19 +30,69 @@ const SCOPES: { canvas: string, blocks: Block[] }[] = [
     ],
   },
 ]
+
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  listLabel: string
+  headerSub: string
+  extSub: string
+  page: (n: number) => string
+  scopeLabel: (page: string) => string
+  more: string
+  moreLabel: string
+  eof: string
+}> = {
+  'zh-CN': {
+    title: '对象流',
+    desc: '对象一个接一个排列，没有外层数组；内容块属于它前面最近的 Canvas。',
+    listLabel: '一个 .uink 文件的对象流：Header（Type 0）、Header Extension（Type 1，可选），然后是 Canvas（Type 2）与它后面的内容块 Ink、Shape、Media、Clear（Type 3 至 6），每个 Canvas 的作用域到下一个 Canvas 为止，最后是文件结尾。',
+    headerSub: '身份与版本',
+    extSub: '屏幕、场景 · 可选',
+    page: n => `第 ${n} 页`,
+    scopeLabel: page => `${page}的作用域：到下一个 Canvas 为止`,
+    more: '……',
+    moreLabel: '更多 Canvas 与内容块',
+    eof: '文件结尾',
+  },
+  'zh-TW': {
+    title: '物件串流',
+    desc: '物件一個接一個排列，沒有外層陣列；內容區塊屬於它前面最近的 Canvas。',
+    listLabel: '一個 .uink 檔案的物件串流：Header（Type 0）、Header Extension（Type 1，選用），接著是 Canvas（Type 2）與它後面的內容區塊 Ink、Shape、Media、Clear（Type 3 至 6），每個 Canvas 的作用域到下一個 Canvas 為止，最後是檔案結尾。',
+    headerSub: '識別與版本',
+    extSub: '螢幕、場景 · 選用',
+    page: n => `第 ${n} 頁`,
+    scopeLabel: page => `${page}的作用域：到下一個 Canvas 為止`,
+    more: '……',
+    moreLabel: '更多 Canvas 與內容區塊',
+    eof: '檔案結尾',
+  },
+  'en-US': {
+    title: 'Object stream',
+    desc: 'Objects follow one another with no outer array; a content block belongs to the nearest Canvas before it.',
+    listLabel: 'Object stream of a .uink file: Header (Type 0), Header Extension (Type 1, optional), then Canvas (Type 2) followed by its content blocks Ink, Shape, Media and Clear (Types 3 to 6); each Canvas scope lasts until the next Canvas, and the stream ends at the end of the file.',
+    headerSub: 'Identity and version',
+    extSub: 'Screens, workspaces · optional',
+    page: n => `Page ${n}`,
+    scopeLabel: page => `${page} scope: up to the next Canvas`,
+    more: '…',
+    moreLabel: 'More Canvases and content blocks',
+    eof: 'End of file',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
 </script>
 
 <template>
-  <UInkFigure
-    title="对象流"
-    desc="对象一个接一个排列，没有外层数组；内容块属于它前面最近的 Canvas。"
-  >
-    <ol class="ufs" aria-label="一个 .uink 文件的对象流：Header（Type 0）、Header Extension（Type 1，可选），然后是 Canvas（Type 2）与它后面的内容块 Ink、Shape、Media、Clear（Type 3 至 6），每个 Canvas 的作用域到下一个 Canvas 为止，最后是文件结尾。">
+  <UInkFigure :title="t.title" :desc="t.desc">
+    <ol class="ufs" :aria-label="t.listLabel">
       <li class="ufs-item">
         <span class="ufs-block">
           <span class="ufs-name">Header</span>
           <code class="uf-code">Type 0</code>
-          <span class="ufs-sub">身份与版本</span>
+          <span class="ufs-sub">{{ t.headerSub }}</span>
         </span>
       </li>
       <li class="ufs-item">
@@ -47,7 +100,7 @@ const SCOPES: { canvas: string, blocks: Block[] }[] = [
         <span class="ufs-block ufs-block--optional">
           <span class="ufs-name">Header Extension</span>
           <code class="uf-code">Type 1</code>
-          <span class="ufs-sub">屏幕、场景 · 可选</span>
+          <span class="ufs-sub">{{ t.extSub }}</span>
         </span>
       </li>
       <li v-for="(scope, i) in SCOPES" :key="i" class="ufs-item ufs-item--scope">
@@ -58,7 +111,7 @@ const SCOPES: { canvas: string, blocks: Block[] }[] = [
               <span class="ufs-block ufs-block--canvas">
                 <span class="ufs-name">Canvas</span>
                 <code class="uf-code">Type 2</code>
-                <span class="ufs-sub">{{ scope.canvas }}</span>
+                <span class="ufs-sub">{{ t.page(scope.page) }}</span>
               </span>
             </li>
             <li v-for="(block, j) in scope.blocks" :key="j" class="ufs-scope__item">
@@ -68,17 +121,17 @@ const SCOPES: { canvas: string, blocks: Block[] }[] = [
               </span>
             </li>
           </ol>
-          <span class="ufs-scope__label">{{ scope.canvas }}的作用域：到下一个 Canvas 为止</span>
+          <span class="ufs-scope__label">{{ t.scopeLabel(t.page(scope.page)) }}</span>
         </div>
       </li>
       <li class="ufs-item">
         <span class="ufs-arrow" aria-hidden="true"><svg viewBox="0 0 20 12"><path d="M1 6 H18 M13 1.5 L18 6 L13 10.5" /></svg></span>
-        <span class="ufs-more" aria-label="更多 Canvas 与内容块">……</span>
+        <span class="ufs-more" :aria-label="t.moreLabel">{{ t.more }}</span>
       </li>
       <li class="ufs-item">
         <span class="ufs-arrow" aria-hidden="true"><svg viewBox="0 0 20 12"><path d="M1 6 H18 M13 1.5 L18 6 L13 10.5" /></svg></span>
         <span class="ufs-block ufs-block--eof">
-          <span class="ufs-name">文件结尾</span>
+          <span class="ufs-name">{{ t.eof }}</span>
           <span class="ufs-sub">EOF</span>
         </span>
       </li>

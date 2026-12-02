@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { absolutePoints, num, sweepPath, type InkPoint } from '../geometry'
 
@@ -50,19 +52,62 @@ const ROWS = ABS.map((p, i) => ({
   abs: `(${p.x}, ${p.y})`,
 }))
 
+// xyHead / note 是被 <code> 隔开的文字段
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  svgAria: string
+  tableLabel: string
+  pointHead: string
+  xyHead: [string, string]
+  absHead: string
+  note: [string, string, string]
+}> = {
+  'zh-CN': {
+    title: '笔迹的点',
+    desc: '首点是绝对坐标，之后每个点只存相对前一点的位移；每个点带一个宽度，笔尖沿这些点扫过的区域就是笔迹。',
+    svgAria: '一条五个点的笔迹：首点 P0 的绝对坐标是 (50, 150)，之后四个点分别相对前一点位移 +50,−60、+70,−10、+60,+50、+60,+20；每个点的宽度画成一个圆，圆形笔尖沿这些点扫过的区域就是笔迹的轮廓。',
+    tableLabel: '五个点的数据',
+    pointHead: '点',
+    xyHead: ['文件中的 ', ''],
+    absHead: '绝对坐标',
+    note: ['P0 是绝对坐标，P1 起逐个累加位移（INK-4）。没有 ', ' 时，', ' 是该点处笔迹的直径（NIB-1）。'],
+  },
+  'zh-TW': {
+    title: '筆跡的點',
+    desc: '首點是絕對座標，之後每個點只存相對前一點的位移；每個點帶一個寬度，筆尖沿這些點掃過的區域就是筆跡。',
+    svgAria: '一條五個點的筆跡：首點 P0 的絕對座標是 (50, 150)，之後四個點分別相對前一點位移 +50,−60、+70,−10、+60,+50、+60,+20；每個點的寬度畫成一個圓，圓形筆尖沿這些點掃過的區域就是筆跡的輪廓。',
+    tableLabel: '五個點的資料',
+    pointHead: '點',
+    xyHead: ['檔案中的 ', ''],
+    absHead: '絕對座標',
+    note: ['P0 是絕對座標，P1 起逐一累加位移（INK-4）。沒有 ', ' 時，', ' 是該點處筆跡的直徑（NIB-1）。'],
+  },
+  'en-US': {
+    title: 'Stroke points',
+    desc: 'The first point is absolute; each later point stores only its offset from the previous one. Every point has a width, and the area the nib sweeps along these points is the stroke.',
+    svgAria: 'A five-point stroke: the first point P0 is at absolute (50, 150); the next four points are offset from the previous one by +50,−60, +70,−10, +60,+50 and +60,+20. Each point\'s width is drawn as a circle, and the area the circle nib sweeps along the points is the stroke outline.',
+    tableLabel: 'Data of the five points',
+    pointHead: 'Point',
+    xyHead: ['', ' in file'],
+    absHead: 'Absolute',
+    note: ['P0 is absolute; from P1 on, each offset is added to the previous point (INK-4). Without ', ', ', ' is the stroke diameter at that point (NIB-1).'],
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
 const uid = useId()
 </script>
 
 <template>
-  <UInkFigure
-    title="笔迹的点"
-    desc="首点是绝对坐标，之后每个点只存相对前一点的位移；每个点带一个宽度，笔尖沿这些点扫过的区域就是笔迹。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="uip">
       <svg
         viewBox="20 30 320 170"
         role="img"
-        aria-label="一条五个点的笔迹：首点 P0 的绝对坐标是 (50, 150)，之后四个点分别相对前一点位移 +50,−60、+70,−10、+60,+50、+60,+20；每个点的宽度画成一个圆，圆形笔尖沿这些点扫过的区域就是笔迹的轮廓。"
+        :aria-label="t.svgAria"
       >
         <defs>
           <marker :id="`${uid}-arrow`" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -100,12 +145,12 @@ const uid = useId()
         <text :x="ABS[0].x" :y="ABS[0].y + 40" class="uf-text uf-mono uip-abs" text-anchor="middle">(50, 150)</text>
       </svg>
 
-      <div class="uip-table" role="table" aria-label="五个点的数据">
+      <div class="uip-table" role="table" :aria-label="t.tableLabel">
         <div class="uip-row uip-row--head" role="row">
-          <span role="columnheader">点</span>
-          <span role="columnheader">文件中的 <code class="uf-code">x, y</code></span>
+          <span role="columnheader">{{ t.pointHead }}</span>
+          <span role="columnheader">{{ t.xyHead[0] }}<code class="uf-code">x, y</code>{{ t.xyHead[1] }}</span>
           <span role="columnheader"><code class="uf-code">width</code></span>
-          <span role="columnheader">绝对坐标</span>
+          <span role="columnheader">{{ t.absHead }}</span>
         </div>
         <div v-for="row in ROWS" :key="row.name" class="uip-row" role="row">
           <span role="cell" class="uip-cell-name">{{ row.name }}</span>
@@ -113,7 +158,7 @@ const uid = useId()
           <span role="cell" class="uip-mono">{{ row.width }}</span>
           <span role="cell" class="uip-mono">{{ row.abs }}</span>
         </div>
-        <p class="uip-note">P0 是绝对坐标，P1 起逐个累加位移（INK-4）。没有 <code class="uf-code">nib</code> 时，<code class="uf-code">width</code> 是该点处笔迹的直径（NIB-1）。</p>
+        <p class="uip-note">{{ t.note[0] }}<code class="uf-code">nib</code>{{ t.note[1] }}<code class="uf-code">width</code>{{ t.note[2] }}</p>
       </div>
     </div>
   </UInkFigure>

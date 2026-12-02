@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
 type Kind = 'marker' | 'len' | 'data'
@@ -8,6 +11,7 @@ interface Cell {
   kind: Kind
 }
 
+// name 是字段名；数组头没有字段名，name 只作 key，显示文字从 COPY 取。value 为空时同样从 COPY 取
 interface Field {
   index?: number
   name: string
@@ -43,14 +47,14 @@ const uint = (index: number, name: string, value: number, bits: 16 | 32 | 64): F
 })
 
 const FIELDS: Field[] = [
-  { name: '数组头', enc: 'fixarray', value: '7 个元素', cells: [mk('97')] },
+  { name: 'array', enc: 'fixarray', value: '', cells: [mk('97')] },
   uint(0, 'type', 0, 16),
   uint(1, 'version', 11, 16),
   {
     index: 2,
     name: 'guid',
     enc: 'str8',
-    value: '36 个字符',
+    value: '',
     cells: [mk('d9'), { hex: '24', kind: 'len' }],
     text: GUID,
   },
@@ -71,16 +75,83 @@ const TOTAL = ROWS[ROWS.length - 1].start + ROWS[ROWS.length - 1].size
 
 const range = (start: number, size: number) => (size === 1 ? `${start}` : `${start}–${start + size - 1}`)
 
-const LABEL = `Header 的 ${TOTAL} 个字节：${ROWS.map(({ field: f, start, size }) =>
-  `${f.name}（${f.enc}，偏移 ${range(start, size)}）${f.cells.map(c => c.hex).join(' ')}${f.text ? ` 及 ASCII 文本 ${f.text}` : ''}`,
-).join('；')}。`
+// marker 是图例第一项被 <code> 隔开的五段文字
+const COPY: Record<Locale, {
+  title: string
+  desc: (total: number) => string
+  arrayHead: string
+  values: Record<string, string>
+  meta: (size: number, range: string) => string
+  label: (total: number, parts: string[]) => string
+  part: (name: string, enc: string, range: string, hex: string, text?: string) => string
+  legend: string
+  marker: [string, string, string, string, string]
+  lenByte: string
+  dataItem: string
+  notePrefix: string
+  noteSuffix: (total: number) => string
+}> = {
+  'zh-CN': {
+    title: 'Header 的字节布局',
+    desc: total => `Header 固定 ${total} 字节：数组头 0x97 表示 7 个元素，之后每个字段先是一个类型标记字节，数值按固定宽度、高位在前写出。下面是本页示例的实际字节（十六进制）。`,
+    arrayHead: '数组头',
+    values: { array: '7 个元素', guid: '36 个字符' },
+    meta: (size, range) => `${size} 字节 · 偏移 ${range}`,
+    label: (total, parts) => `Header 的 ${total} 个字节：${parts.join('；')}。`,
+    part: (name, enc, range, hex, text) => `${name}（${enc}，偏移 ${range}）${hex}${text ? ` 及 ASCII 文本 ${text}` : ''}`,
+    legend: '图例',
+    marker: ['类型标记：决定编码与长度（', ' uint16、', ' uint32、', ' uint64、', ' str8）'],
+    lenByte: 'str8 的长度字节：',
+    dataItem: '数值或文本本身',
+    notePrefix: '公开样例 ',
+    noteSuffix: total => ` 的前 ${total} 字节结构与此相同，只是取值不同。`,
+  },
+  'zh-TW': {
+    title: 'Header 的位元組配置',
+    desc: total => `Header 固定 ${total} 位元組：陣列標頭 0x97 表示 7 個元素，之後每個欄位先是一個類型標記位元組，數值按固定寬度、高位在前寫出。下面是本頁範例的實際位元組（十六進位）。`,
+    arrayHead: '陣列標頭',
+    values: { array: '7 個元素', guid: '36 個字元' },
+    meta: (size, range) => `${size} 位元組 · 偏移 ${range}`,
+    label: (total, parts) => `Header 的 ${total} 個位元組：${parts.join('；')}。`,
+    part: (name, enc, range, hex, text) => `${name}（${enc}，偏移 ${range}）${hex}${text ? ` 及 ASCII 文字 ${text}` : ''}`,
+    legend: '圖例',
+    marker: ['類型標記：決定編碼與長度（', ' uint16、', ' uint32、', ' uint64、', ' str8）'],
+    lenByte: 'str8 的長度位元組：',
+    dataItem: '數值或文字本身',
+    notePrefix: '公開範例 ',
+    noteSuffix: total => ` 的前 ${total} 位元組結構與此相同，只是取值不同。`,
+  },
+  'en-US': {
+    title: 'Header byte layout',
+    desc: total => `The Header is always ${total} bytes: the array header 0x97 means 7 elements, and each field starts with a type marker byte followed by the value at a fixed width, most significant byte first. Below are the actual bytes (hex) of this page's example.`,
+    arrayHead: 'Array header',
+    values: { array: '7 elements', guid: '36 characters' },
+    meta: (size, range) => `${size} ${size === 1 ? 'byte' : 'bytes'} · offset ${range}`,
+    label: (total, parts) => `The ${total} bytes of the Header: ${parts.join('; ')}.`,
+    part: (name, enc, range, hex, text) => `${name} (${enc}, offset ${range}) ${hex}${text ? ` and ASCII text ${text}` : ''}`,
+    legend: 'Legend',
+    marker: ['Type marker: sets the encoding and length (', ' uint16, ', ' uint32, ', ' uint64, ', ' str8)'],
+    lenByte: 'str8 length byte: ',
+    dataItem: 'The value or text itself',
+    notePrefix: 'The public sample ',
+    noteSuffix: total => ` has the same structure in its first ${total} bytes; only the values differ.`,
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
+// 字段的显示名与取值：数组头与 guid 的说明随语言变化
+const nameOf = (f: Field) => (f.index === undefined ? t.value.arrayHead : f.name)
+const valueOf = (f: Field) => f.value || t.value.values[f.name]
+
+const LABEL = computed(() => t.value.label(TOTAL, ROWS.map(({ field: f, start, size }) =>
+  t.value.part(nameOf(f), f.enc, range(start, size), f.cells.map(c => c.hex).join(' '), f.text),
+)))
 </script>
 
 <template>
-  <UInkFigure
-    title="Header 的字节布局"
-    :desc="`Header 固定 ${TOTAL} 字节：数组头 0x97 表示 7 个元素，之后每个字段先是一个类型标记字节，数值按固定宽度、高位在前写出。下面是本页示例的实际字节（十六进制）。`"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc(TOTAL)">
     <div class="uhb">
       <!-- 字节格对读屏软件没有意义，整体用一段文字替代 -->
       <ol class="uhb-fields" role="img" :aria-label="LABEL">
@@ -88,8 +159,8 @@ const LABEL = `Header 的 ${TOTAL} 个字节：${ROWS.map(({ field: f, start, si
           <div class="uhb-head">
             <span v-if="f.index !== undefined" class="uhb-index">{{ f.index }}</span>
             <code v-if="f.index !== undefined" class="uhb-name">{{ f.name }}</code>
-            <span v-else class="uhb-name uhb-name--plain">{{ f.name }}</span>
-            <span class="uhb-value">= {{ f.value }}</span>
+            <span v-else class="uhb-name uhb-name--plain">{{ nameOf(f) }}</span>
+            <span class="uhb-value">= {{ valueOf(f) }}</span>
           </div>
           <div class="uhb-cells">
             <span v-for="(c, i) in f.cells" :key="i" class="uhb-cell" :data-kind="c.kind">{{ c.hex }}</span>
@@ -97,17 +168,18 @@ const LABEL = `Header 的 ${TOTAL} 个字节：${ROWS.map(({ field: f, start, si
           </div>
           <div class="uhb-meta">
             <span class="uhb-enc">{{ f.enc }}</span>
-            <span>{{ size }} 字节 · 偏移 {{ range(start, size) }}</span>
+            <span>{{ t.meta(size, range(start, size)) }}</span>
           </div>
         </li>
       </ol>
 
-      <ul class="uhb-legend" aria-label="图例">
-        <li><span class="uhb-swatch" data-kind="marker" aria-hidden="true" />类型标记：决定编码与长度（<code class="uf-code">cd</code> uint16、<code class="uf-code">ce</code> uint32、<code class="uf-code">cf</code> uint64、<code class="uf-code">d9</code> str8）</li>
-        <li><span class="uhb-swatch" data-kind="len" aria-hidden="true" />str8 的长度字节：<code class="uf-code">0x24</code> = 36</li>
-        <li><span class="uhb-swatch" data-kind="data" aria-hidden="true" />数值或文本本身</li>
+      <ul class="uhb-legend" :aria-label="t.legend">
+        <!-- 图例是 flex 布局，文字段与 <code> 的排列须与原先一致，所以逐段写出而不用 v-for -->
+        <li><span class="uhb-swatch" data-kind="marker" aria-hidden="true" />{{ t.marker[0] }}<code class="uf-code">cd</code>{{ t.marker[1] }}<code class="uf-code">ce</code>{{ t.marker[2] }}<code class="uf-code">cf</code>{{ t.marker[3] }}<code class="uf-code">d9</code>{{ t.marker[4] }}</li>
+        <li><span class="uhb-swatch" data-kind="len" aria-hidden="true" />{{ t.lenByte }}<code class="uf-code">0x24</code> = 36</li>
+        <li><span class="uhb-swatch" data-kind="data" aria-hidden="true" />{{ t.dataItem }}</li>
       </ul>
-      <p class="uhb-note">公开样例 <code class="uf-code">core-pages.uink</code> 的前 {{ TOTAL }} 字节结构与此相同，只是取值不同。</p>
+      <p class="uhb-note">{{ t.notePrefix }}<code class="uf-code">core-pages.uink</code>{{ t.noteSuffix(TOTAL) }}</p>
     </div>
   </UInkFigure>
 </template>

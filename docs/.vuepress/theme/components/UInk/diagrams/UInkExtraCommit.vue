@@ -1,19 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
 type Col = 'main' | 'pack' | 'temp'
 
+// kind / ver 是稳定的 key，显示文字从 COPY 取
 interface Temp {
-  kind: '资源包' | '主文件'
+  kind: 'pack' | 'main'
   pack?: string[]
-  ver?: '新版'
+  ver?: 'new'
 }
 
 interface Step {
-  title: string
   rules: string
-  text: string
-  main: { ver: '旧版' | '新版', refs: string[] }
+  main: { ver: 'old' | 'new', refs: string[] }
   pack: string[]
   removed?: string[]
   temp: Temp[]
@@ -21,59 +23,47 @@ interface Step {
 }
 
 // 旧主文件引用 A、B，新主文件改为引用 B、C；每一步磁盘上的主文件都能找到自己引用的资源（EXTRA-12–EXTRA-16）
-const OLD = { ver: '旧版' as const, refs: ['A', 'B'] }
-const NEW = { ver: '新版' as const, refs: ['B', 'C'] }
+const OLD = { ver: 'old' as const, refs: ['A', 'B'] }
+const NEW = { ver: 'new' as const, refs: ['B', 'C'] }
 
 const STEPS: Step[] = [
   {
-    title: '开始保存',
     rules: 'EXTRA-12',
-    text: '旧主文件引用 A、B；这次保存后改为引用 B、C。',
     main: OLD,
     pack: ['A', 'B'],
     temp: [],
     changed: [],
   },
   {
-    title: '准备临时资源包',
     rules: 'EXTRA-13',
-    text: '内容是新旧两版引用的并集 A、B、C，写完后校验。',
     main: OLD,
     pack: ['A', 'B'],
-    temp: [{ kind: '资源包', pack: ['A', 'B', 'C'] }],
+    temp: [{ kind: 'pack', pack: ['A', 'B', 'C'] }],
     changed: ['temp'],
   },
   {
-    title: '生成临时主文件',
     rules: 'EXTRA-14',
-    text: '生成并校验新主文件，但先不替换。',
     main: OLD,
     pack: ['A', 'B'],
-    temp: [{ kind: '资源包', pack: ['A', 'B', 'C'] }, { kind: '主文件', ver: '新版' }],
+    temp: [{ kind: 'pack', pack: ['A', 'B', 'C'] }, { kind: 'main', ver: 'new' }],
     changed: ['temp'],
   },
   {
-    title: '替换资源包',
     rules: 'EXTRA-15',
-    text: '资源包先换成并集；旧主文件需要的 A、B 仍然都在。',
     main: OLD,
     pack: ['A', 'B', 'C'],
-    temp: [{ kind: '主文件', ver: '新版' }],
+    temp: [{ kind: 'main', ver: 'new' }],
     changed: ['pack', 'temp'],
   },
   {
-    title: '原子替换主文件',
     rules: 'EXTRA-15',
-    text: '最后一步替换主文件；新主文件需要的 B、C 已经在包里。',
     main: NEW,
     pack: ['A', 'B', 'C'],
     temp: [],
     changed: ['main', 'temp'],
   },
   {
-    title: '清理',
     rules: 'EXTRA-16',
-    text: '主文件替换成功后，才删除不再被引用的 A；这一步可以以后再做。',
     main: NEW,
     pack: ['B', 'C'],
     removed: ['A'],
@@ -82,23 +72,91 @@ const STEPS: Step[] = [
   },
 ]
 
-const COLS: { key: Col, name: string, file?: string }[] = [
-  { key: 'main', name: '主文件', file: 'lesson.uink' },
-  { key: 'pack', name: '资源包', file: 'lesson.uink.extra' },
-  { key: 'temp', name: '临时文件' },
+const COLS: { key: Col, file?: string }[] = [
+  { key: 'main', file: 'lesson.uink' },
+  { key: 'pack', file: 'lesson.uink.extra' },
+  { key: 'temp' },
 ]
+
+// steps 按 STEPS 的顺序排列
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  stepHead: string
+  cols: Record<Col, string>
+  steps: { title: string, text: string }[]
+  ver: Record<'old' | 'new', string>
+  refs: (refs: string[]) => string
+  none: string
+  tempKinds: Record<Temp['kind'], string>
+}> = {
+  'zh-CN': {
+    title: '资源包的提交顺序',
+    desc: '完整保存时先换资源包、最后换主文件。A、B、C 代表资源包里的图片：无论在哪一步中断，磁盘上的主文件都能找到它引用的资源。',
+    stepHead: '步骤',
+    cols: { main: '主文件', pack: '资源包', temp: '临时文件' },
+    steps: [
+      { title: '开始保存', text: '旧主文件引用 A、B；这次保存后改为引用 B、C。' },
+      { title: '准备临时资源包', text: '内容是新旧两版引用的并集 A、B、C，写完后校验。' },
+      { title: '生成临时主文件', text: '生成并校验新主文件，但先不替换。' },
+      { title: '替换资源包', text: '资源包先换成并集；旧主文件需要的 A、B 仍然都在。' },
+      { title: '原子替换主文件', text: '最后一步替换主文件；新主文件需要的 B、C 已经在包里。' },
+      { title: '清理', text: '主文件替换成功后，才删除不再被引用的 A；这一步可以以后再做。' },
+    ],
+    ver: { old: '旧版', new: '新版' },
+    refs: refs => `引用 ${refs.join('、')}`,
+    none: '无',
+    tempKinds: { pack: '资源包', main: '主文件' },
+  },
+  'zh-TW': {
+    title: '資源包的提交順序',
+    desc: '完整儲存時先換資源包、最後換主檔案。A、B、C 代表資源包裡的圖片：無論在哪一步中斷，磁碟上的主檔案都能找到它引用的資源。',
+    stepHead: '步驟',
+    cols: { main: '主檔案', pack: '資源包', temp: '暫存檔案' },
+    steps: [
+      { title: '開始儲存', text: '舊主檔案引用 A、B；這次儲存後改為引用 B、C。' },
+      { title: '準備暫存資源包', text: '內容是新舊兩版引用的聯集 A、B、C，寫完後驗證。' },
+      { title: '產生暫存主檔案', text: '產生並驗證新主檔案，但先不取代。' },
+      { title: '取代資源包', text: '資源包先換成聯集；舊主檔案需要的 A、B 仍然都在。' },
+      { title: '以原子操作取代主檔案', text: '最後一步取代主檔案；新主檔案需要的 B、C 已經在包裡。' },
+      { title: '清理', text: '主檔案取代成功後，才刪除不再被引用的 A；這一步可以之後再做。' },
+    ],
+    ver: { old: '舊版', new: '新版' },
+    refs: refs => `引用 ${refs.join('、')}`,
+    none: '無',
+    tempKinds: { pack: '資源包', main: '主檔案' },
+  },
+  'en-US': {
+    title: 'Resource package commit order',
+    desc: 'A full save replaces the resource package first and the main file last. A, B and C stand for images in the package: wherever the save is interrupted, the main file on disk can still find every resource it references.',
+    stepHead: 'Step',
+    cols: { main: 'Main file', pack: 'Resource package', temp: 'Temp files' },
+    steps: [
+      { title: 'Start saving', text: 'The old main file references A and B; after this save it references B and C.' },
+      { title: 'Prepare a temporary package', text: 'It holds the union of both versions\' references, A, B and C, and is verified once written.' },
+      { title: 'Write a temporary main file', text: 'Write and verify the new main file, but do not replace the old one yet.' },
+      { title: 'Replace the package', text: 'The package is replaced with the union first; A and B, needed by the old main file, are all still there.' },
+      { title: 'Atomically replace the main file', text: 'The main file is replaced last; B and C, needed by the new main file, are already in the package.' },
+      { title: 'Clean up', text: 'Only after the main file is replaced is the no-longer-referenced A deleted; this can be done later.' },
+    ],
+    ver: { old: 'Old', new: 'New' },
+    refs: refs => `References ${refs.join(', ')}`,
+    none: 'None',
+    tempKinds: { pack: 'Package', main: 'Main file' },
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
 </script>
 
 <template>
-  <UInkFigure
-    title="资源包的提交顺序"
-    desc="完整保存时先换资源包、最后换主文件。A、B、C 代表资源包里的图片：无论在哪一步中断，磁盘上的主文件都能找到它引用的资源。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="uec">
       <div class="uec-row uec-row--head" aria-hidden="true">
-        <span>步骤</span>
+        <span>{{ t.stepHead }}</span>
         <span class="uec-cols">
-          <span v-for="c in COLS" :key="c.key">{{ c.name }}<code v-if="c.file" class="uf-code">{{ c.file }}</code></span>
+          <span v-for="c in COLS" :key="c.key">{{ t.cols[c.key] }}<code v-if="c.file" class="uf-code">{{ c.file }}</code></span>
         </span>
       </div>
 
@@ -107,31 +165,31 @@ const COLS: { key: Col, name: string, file?: string }[] = [
           <div class="uec-step">
             <span class="uec-num" aria-hidden="true">{{ i }}</span>
             <div class="uec-step__body">
-              <span class="uec-title">{{ s.title }}</span>
+              <span class="uec-title">{{ t.steps[i].title }}</span>
               <span class="uec-rule">{{ s.rules }}</span>
-              <span class="uec-text">{{ s.text }}</span>
+              <span class="uec-text">{{ t.steps[i].text }}</span>
             </div>
           </div>
 
           <dl class="uec-cols">
             <div v-for="c in COLS" :key="c.key" class="uec-cell" :class="{ 'is-changed': s.changed.includes(c.key) }">
-              <dt>{{ c.name }}</dt>
+              <dt>{{ t.cols[c.key] }}</dt>
               <dd v-if="c.key === 'main'">
-                <span class="uec-file" :class="{ 'is-new': s.main.ver === '新版' }">{{ s.main.ver }}</span>
-                <span class="uec-refs">引用 {{ s.main.refs.join('、') }}</span>
+                <span class="uec-file" :class="{ 'is-new': s.main.ver === 'new' }">{{ t.ver[s.main.ver] }}</span>
+                <span class="uec-refs">{{ t.refs(s.main.refs) }}</span>
               </dd>
               <dd v-else-if="c.key === 'pack'">
                 <del v-for="r in s.removed" :key="`x${r}`" class="uec-res is-removed">{{ r }}</del>
                 <span v-for="r in s.pack" :key="r" class="uec-res">{{ r }}</span>
               </dd>
               <dd v-else>
-                <span v-if="!s.temp.length" class="uec-none">无</span>
-                <span v-for="t in s.temp" :key="t.kind" class="uec-temp">
-                  <span class="uec-temp__kind">{{ t.kind }}</span>
-                  <template v-if="t.pack">
-                    <span v-for="r in t.pack" :key="r" class="uec-res">{{ r }}</span>
+                <span v-if="!s.temp.length" class="uec-none">{{ t.none }}</span>
+                <span v-for="tmp in s.temp" :key="tmp.kind" class="uec-temp">
+                  <span class="uec-temp__kind">{{ t.tempKinds[tmp.kind] }}</span>
+                  <template v-if="tmp.pack">
+                    <span v-for="r in tmp.pack" :key="r" class="uec-res">{{ r }}</span>
                   </template>
-                  <span v-else class="uec-file is-new">{{ t.ver }}</span>
+                  <span v-else-if="tmp.ver" class="uec-file is-new">{{ t.ver[tmp.ver] }}</span>
                 </span>
               </dd>
             </div>

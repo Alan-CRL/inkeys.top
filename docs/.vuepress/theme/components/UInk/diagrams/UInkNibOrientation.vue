@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { directionAt, nibSize, num, polygonPath, polylinePath, sweepPath, type InkPoint, type Nib, type Point } from '../geometry'
 
@@ -34,18 +37,57 @@ function arrow(c: Point, u: Point, length = 26): string {
   return `M${num(c.x)} ${num(c.y)} L${num(tip.x)} ${num(tip.y)} M${num(a.x)} ${num(a.y)} L${num(tip.x)} ${num(tip.y)} L${num(b.x)} ${num(b.y)}`
 }
 
+type PanelKey = 'fixed' | 'follow'
+
 interface Panel {
-  key: string
+  key: PanelKey
   name: string
   code: string
-  note: string
   nib: Nib
   follow: boolean
 }
 
+const COPY: Record<Locale, {
+  title: string
+  desc: (w: number, nw: string, nh: string) => string
+  label: (name: string, note: string) => string
+  notes: Record<PanelKey, string>
+}> = {
+  'zh-CN': {
+    title: '笔尖方向',
+    desc: (w, nw, nh) => `同一条折线，用 1:4 的矩形笔尖书写（w = ${w}，笔尖 ${nw} × ${nh}）。细线框是笔尖在每个点的位置。`,
+    label: (name, note) => `${name}：${note}`,
+    notes: {
+      fixed: '笔尖不随书写方向转动：横着写粗、竖着写细。',
+      follow: '笔尖的宽沿书写方向，粗细基本不变；拐点处取进入与离开方向的平分方向（箭头）。',
+    },
+  },
+  'zh-TW': {
+    title: '筆尖方向',
+    desc: (w, nw, nh) => `同一條折線，用 1:4 的矩形筆尖書寫（w = ${w}，筆尖 ${nw} × ${nh}）。細線框是筆尖在每個點的位置。`,
+    label: (name, note) => `${name}：${note}`,
+    notes: {
+      fixed: '筆尖不隨書寫方向轉動：橫著寫粗、豎著寫細。',
+      follow: '筆尖的寬沿著書寫方向，粗細大致不變；轉折點取進入與離開方向的平分方向（箭頭）。',
+    },
+  },
+  'en-US': {
+    title: 'Nib orientation',
+    desc: (w, nw, nh) => `The same polyline written with a 1:4 rectangular nib (w = ${w}, nib ${nw} × ${nh}). The thin outlines show the nib at each point.`,
+    label: (name, note) => `${name}: ${note}`,
+    notes: {
+      fixed: 'The nib does not turn with the writing direction: horizontal strokes are thick, vertical ones thin.',
+      follow: 'The nib width follows the writing direction, so the thickness stays about the same; at corners it uses the bisector of the incoming and outgoing directions (arrows).',
+    },
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
 const PANELS = ([
-  { key: 'fixed', name: 'Fixed', code: 'orientation: 0', note: '笔尖不随书写方向转动：横着写粗、竖着写细。', nib: { shape: 1, aspect: ASPECT, orientation: 0 }, follow: false },
-  { key: 'follow', name: 'FollowDirection', code: 'orientation: 1', note: '笔尖的宽沿书写方向，粗细基本不变；拐点处取进入与离开方向的平分方向（箭头）。', nib: { shape: 1, aspect: ASPECT, orientation: 1 }, follow: true },
+  { key: 'fixed', name: 'Fixed', code: 'orientation: 0', nib: { shape: 1, aspect: ASPECT, orientation: 0 }, follow: false },
+  { key: 'follow', name: 'FollowDirection', code: 'orientation: 1', nib: { shape: 1, aspect: ASPECT, orientation: 1 }, follow: true },
 ] as Panel[]).map(p => {
   const dirs = PATH.map((_, i) => p.follow ? directionAt(PATH, i) : { x: 1, y: 0 })
   return {
@@ -60,12 +102,12 @@ const PANELS = ([
 
 <template>
   <UInkFigure
-    title="笔尖方向"
-    :desc="`同一条折线，用 1:4 的矩形笔尖书写（w = ${WIDTH}，笔尖 ${num(SIZE.width)} × ${num(SIZE.height)}）。细线框是笔尖在每个点的位置。`"
+    :title="t.title"
+    :desc="t.desc(WIDTH, num(SIZE.width), num(SIZE.height))"
   >
     <div class="uno">
       <figure v-for="p in PANELS" :key="p.key" class="uf-panel">
-        <svg viewBox="0 0 220 150" role="img" :aria-label="`${p.name}：${p.note}`">
+        <svg viewBox="0 0 220 150" role="img" :aria-label="t.label(p.name, t.notes[p.key])">
           <path :d="p.d" class="uf-fill-blue uno-ink" fill-rule="nonzero" />
           <path :d="CENTER" class="uf-art uf-art--thin uf-art--dash" />
           <path v-for="(f, i) in p.feet" :key="i" :d="f" class="uno-foot" />
@@ -74,7 +116,7 @@ const PANELS = ([
         <figcaption class="uf-panel__cap">
           <span class="uf-panel__name">{{ p.name }}</span>
           <code class="uf-code">{{ p.code }}</code>
-          <span>{{ p.note }}</span>
+          <span>{{ t.notes[p.key] }}</span>
         </figcaption>
       </figure>
     </div>

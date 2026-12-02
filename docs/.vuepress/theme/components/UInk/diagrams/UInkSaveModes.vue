@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
-type Tag = '追加' | '被替代' | '不修改' | '重新计算'
+// 标签用英文 key 驱动 is-old / is-new 样式，显示文字从 COPY.tags 取
+type Tag = 'appended' | 'replaced' | 'unchanged' | 'recomputed'
 
 interface Chip {
   name: string
@@ -11,9 +15,8 @@ interface Chip {
 }
 
 interface Mode {
-  title: string
-  rules: string
-  text: string
+  // 规则编号，显示时用各语言的列举分隔符连接
+  rules: string[]
   chips: Chip[]
   // 完整保存：整个文件作为一个整体替换原文件
   whole?: boolean
@@ -21,65 +24,129 @@ interface Mode {
 
 const MODES: Mode[] = [
   {
-    title: '完整保存',
-    rules: 'SAVE-1、SAVE-2',
-    text: '先写一个临时文件，校验后整体替换原文件。新文件是紧凑的，Header 中的统计重新计算。',
-    chips: [{ name: 'Header', tag: '重新计算' }, { name: 'P1' }, { name: 'P2′' }, { name: 'P3' }],
+    rules: ['SAVE-1', 'SAVE-2'],
+    chips: [{ name: 'Header', tag: 'recomputed' }, { name: 'P1' }, { name: 'P2′' }, { name: 'P3' }],
     whole: true,
   },
   {
-    title: '向最后一个 Canvas 追加',
-    rules: 'SAVE-6–SAVE-8',
-    text: '每抬一次笔，把这一笔作为完整的块追加到文件末尾，它属于最后一个 Canvas（第 3 页）。前面的内容一个字节都不动。',
+    rules: ['SAVE-6–SAVE-8'],
     chips: [
-      { name: 'Header', tag: '不修改' },
+      { name: 'Header', tag: 'unchanged' },
       { name: 'P1' },
       { name: 'P2' },
       { name: 'P3 Canvas' },
       { name: 'Ink', block: true },
-      { name: 'Ink', block: true, tag: '追加' },
+      { name: 'Ink', block: true, tag: 'appended' },
     ],
   },
   {
-    title: '按页追加',
-    rules: 'SAVE-10、SAVE-15',
-    text: '第 2 页改动后，把它的完整新版本 P2′ 追加到末尾。旧的 P2 仍留在文件里，但不再显示，下次整理时移除。',
+    rules: ['SAVE-10', 'SAVE-15'],
     chips: [
-      { name: 'Header', tag: '不修改' },
+      { name: 'Header', tag: 'unchanged' },
       { name: 'P1' },
-      { name: 'P2', tag: '被替代' },
+      { name: 'P2', tag: 'replaced' },
       { name: 'P3' },
-      { name: 'P2′', tag: '追加' },
+      { name: 'P2′', tag: 'appended' },
     ],
   },
 ]
 
-const chipText = (c: Chip) => `${c.name}${c.tag ? `（${c.tag}）` : ''}`
+// modes 与 MODES 按下标一一对应
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  start: string
+  end: string
+  whole: string
+  sep: string
+  modes: { title: string, text: string }[]
+  tags: Record<Tag, string>
+  chipText: (name: string, tag?: string) => string
+  chipsLabel: (chips: string[]) => string
+  note: string
+}> = {
+  'zh-CN': {
+    title: '三种保存方式',
+    desc: '完整保存重写整个文件；两种增量写入都只在文件末尾追加完整的块，Header 保持上次完整保存时的样子。',
+    start: '文件开头',
+    end: '文件末尾',
+    whole: '整个文件替换',
+    sep: '、',
+    modes: [
+      { title: '完整保存', text: '先写一个临时文件，校验后整体替换原文件。新文件是紧凑的，Header 中的统计重新计算。' },
+      { title: '向最后一个 Canvas 追加', text: '每抬一次笔，把这一笔作为完整的块追加到文件末尾，它属于最后一个 Canvas（第 3 页）。前面的内容一个字节都不动。' },
+      { title: '按页追加', text: '第 2 页改动后，把它的完整新版本 P2′ 追加到末尾。旧的 P2 仍留在文件里，但不再显示，下次整理时移除。' },
+    ],
+    tags: { appended: '追加', replaced: '被替代', unchanged: '不修改', recomputed: '重新计算' },
+    chipText: (name, tag) => `${name}${tag ? `（${tag}）` : ''}`,
+    chipsLabel: chips => `保存后文件中的对象：${chips.join('、')}`,
+    note: 'P1、P2、P3 各代表一页：一个 Canvas 及跟在它后面的内容块。',
+  },
+  'zh-TW': {
+    title: '三種儲存方式',
+    desc: '完整儲存重寫整個檔案；兩種增量寫入都只在檔案末尾追加完整的區塊，Header 維持上次完整儲存時的樣子。',
+    start: '檔案開頭',
+    end: '檔案末尾',
+    whole: '整個檔案取代',
+    sep: '、',
+    modes: [
+      { title: '完整儲存', text: '先寫入一個暫存檔，驗證後整體取代原檔案。新檔案是緊湊的，Header 中的統計重新計算。' },
+      { title: '向最後一個 Canvas 追加', text: '每次提筆，就把這一筆作為完整的區塊追加到檔案末尾，它屬於最後一個 Canvas（第 3 頁）。前面的內容一個位元組都不動。' },
+      { title: '按頁追加', text: '第 2 頁改動後，把它完整的新版本 P2′ 追加到末尾。舊的 P2 仍留在檔案裡，但不再顯示，下次整理時移除。' },
+    ],
+    tags: { appended: '追加', replaced: '被取代', unchanged: '不修改', recomputed: '重新計算' },
+    chipText: (name, tag) => `${name}${tag ? `（${tag}）` : ''}`,
+    chipsLabel: chips => `儲存後檔案中的物件：${chips.join('、')}`,
+    note: 'P1、P2、P3 各代表一頁：一個 Canvas 及跟在它後面的內容區塊。',
+  },
+  'en-US': {
+    title: 'Three ways to save',
+    desc: 'A full save rewrites the whole file. Both incremental writes only append complete blocks to the end of the file, and the Header stays as it was at the last full save.',
+    start: 'Start of file',
+    end: 'End of file',
+    whole: 'Whole file replaced',
+    sep: ', ',
+    modes: [
+      { title: 'Full save', text: 'Write a temporary file first, verify it, then replace the original file as a whole. The new file is compact, and the statistics in the Header are recomputed.' },
+      { title: 'Append to the last Canvas', text: 'Each time the pen lifts, that stroke is appended to the end of the file as a complete block; it belongs to the last Canvas (page 3). Not a single earlier byte changes.' },
+      { title: 'Page append', text: 'After page 2 changes, its complete new version P2′ is appended to the end. The old P2 stays in the file but is no longer shown, and is removed at the next compaction.' },
+    ],
+    tags: { appended: 'appended', replaced: 'superseded', unchanged: 'unchanged', recomputed: 'recomputed' },
+    chipText: (name, tag) => `${name}${tag ? ` (${tag})` : ''}`,
+    chipsLabel: chips => `Objects in the file after saving: ${chips.join(', ')}`,
+    note: 'P1, P2 and P3 each stand for one page: a Canvas and the content blocks that follow it.',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
+const chipText = (c: Chip) => t.value.chipText(c.name, c.tag && t.value.tags[c.tag])
 </script>
 
 <template>
   <UInkFigure
-    title="三种保存方式"
-    desc="完整保存重写整个文件；两种增量写入都只在文件末尾追加完整的块，Header 保持上次完整保存时的样子。"
+    :title="t.title"
+    :desc="t.desc"
   >
     <div class="usm">
       <div class="usm-axis" aria-hidden="true">
-        <span>文件开头</span>
+        <span>{{ t.start }}</span>
         <svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 H99" /></svg>
-        <span>文件末尾</span>
+        <span>{{ t.end }}</span>
       </div>
 
       <ol class="usm-list">
         <li v-for="(m, i) in MODES" :key="i" class="usm-mode">
           <div class="usm-info">
-            <span class="usm-title">{{ m.title }}</span>
-            <span class="usm-rule">{{ m.rules }}</span>
-            <span class="usm-text">{{ m.text }}</span>
+            <span class="usm-title">{{ t.modes[i].title }}</span>
+            <span class="usm-rule">{{ m.rules.join(t.sep) }}</span>
+            <span class="usm-text">{{ t.modes[i].text }}</span>
           </div>
 
           <div class="usm-file" :class="{ 'is-whole': m.whole }">
-            <span v-if="m.whole" class="usm-whole">整个文件替换</span>
-            <ol class="usm-chips" :aria-label="`保存后文件中的对象：${m.chips.map(chipText).join('、')}`">
+            <span v-if="m.whole" class="usm-whole">{{ t.whole }}</span>
+            <ol class="usm-chips" :aria-label="t.chipsLabel(m.chips.map(chipText))">
               <li
                 v-for="(c, j) in m.chips"
                 :key="j"
@@ -87,19 +154,19 @@ const chipText = (c: Chip) => `${c.name}${c.tag ? `（${c.tag}）` : ''}`
                 :class="{
                   'is-block': c.block,
                   'is-header': c.name === 'Header',
-                  'is-old': c.tag === '被替代',
-                  'is-new': c.tag === '追加',
+                  'is-old': c.tag === 'replaced',
+                  'is-new': c.tag === 'appended',
                 }"
               >
                 <span class="usm-chip__name">{{ c.name }}</span>
-                <span v-if="c.tag" class="usm-chip__tag">{{ c.tag }}</span>
+                <span v-if="c.tag" class="usm-chip__tag">{{ t.tags[c.tag] }}</span>
               </li>
             </ol>
           </div>
         </li>
       </ol>
 
-      <p class="usm-note">P1、P2、P3 各代表一页：一个 Canvas 及跟在它后面的内容块。</p>
+      <p class="usm-note">{{ t.note }}</p>
     </div>
   </UInkFigure>
 </template>

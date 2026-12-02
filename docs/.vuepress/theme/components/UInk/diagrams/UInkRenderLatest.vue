@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { polylinePath, type Point } from '../geometry'
 
+type ItemKey = 'P' | 'O' | 'R'
+// 块的状态用英文 key，显示文字从 COPY.status 取
+type Status = 'undone' | 'unmarked' | 'shown' | 'hidden'
+
 interface Item {
-  key: 'P' | 'O' | 'R'
-  name: string
+  key: ItemKey
   block: 'Ink' | 'Shape'
   marked: boolean
   ink: 'blue' | 'red'
@@ -14,39 +19,120 @@ interface Item {
 
 // 内容流：已有笔迹（未标记）→ 手绘原稿（标记 true）→ 修正后的椭圆（未标记）
 const STREAM: Item[] = [
-  { key: 'P', name: '已有笔迹', block: 'Ink', marked: false, ink: 'blue', undoId: 0 },
-  { key: 'O', name: '手绘原稿', block: 'Ink', marked: true, ink: 'red', undoId: 1 },
-  { key: 'R', name: '修正结果', block: 'Shape', marked: false, ink: 'red', undoId: 2 },
+  { key: 'P', block: 'Ink', marked: false, ink: 'blue', undoId: 0 },
+  { key: 'O', block: 'Ink', marked: true, ink: 'red', undoId: 1 },
+  { key: 'R', block: 'Shape', marked: false, ink: 'red', undoId: 2 },
 ]
 
 interface Step {
-  title: string
   // 已写入的块数；undone：其中从尾部撤回的组数
   count: number
   undone: number
-  text: string
 }
 
 const STEPS: Step[] = [
-  {
-    title: '写下原稿',
-    count: 2,
-    undone: 0,
-    text: '手绘的圈保存为 Ink，标记 renderOnlyWhenLatest: true。从末尾向前扫描，它是最后一个块，进入末尾最新组，正常显示。',
-  },
-  {
-    title: '保存修正结果',
-    count: 3,
-    undone: 0,
-    text: '软件把手绘圈修正成椭圆，作为未标记的 Shape 追加在后面。扫描遇到它就停止，末尾最新组为空，原稿隐藏，但仍保存在文件中。',
-  },
-  {
-    title: '撤回修正结果',
-    count: 3,
-    undone: 1,
-    text: '撤回修正结果后，原稿重新成为最后一个有效块，回到末尾最新组，再次显示。',
-  },
+  { count: 2, undone: 0 },
+  { count: 3, undone: 0 },
+  { count: 3, undone: 1 },
 ]
+
+// steps 与 STEPS 按下标一一对应
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  stepsLabel: string
+  steps: { title: string, text: string }[]
+  names: Record<ItemKey, string>
+  status: Record<Status, string>
+  streamLabel: string
+  notWritten: string
+  canvasLabel: (shown: string[]) => string
+  prev: string
+  next: string
+  legendLatest: string
+  legendHidden: string
+  legendUndone: string
+}> = {
+  'zh-CN': {
+    title: '末尾最新组',
+    desc: '形状修正时，原稿标记 renderOnlyWhenLatest，修正结果不标记：有修正结果时只显示修正结果，撤回它后原稿重新出现（INK-15）。',
+    stepsLabel: '步骤',
+    steps: [
+      { title: '写下原稿', text: '手绘的圈保存为 Ink，标记 renderOnlyWhenLatest: true。从末尾向前扫描，它是最后一个块，进入末尾最新组，正常显示。' },
+      { title: '保存修正结果', text: '软件把手绘圈修正成椭圆，作为未标记的 Shape 追加在后面。扫描遇到它就停止，末尾最新组为空，原稿隐藏，但仍保存在文件中。' },
+      { title: '撤回修正结果', text: '撤回修正结果后，原稿重新成为最后一个有效块，回到末尾最新组，再次显示。' },
+    ],
+    names: { P: '已有笔迹', O: '手绘原稿', R: '修正结果' },
+    status: {
+      undone: '已撤回',
+      unmarked: '未标记：正常显示',
+      shown: '在末尾最新组：显示',
+      hidden: '不在末尾最新组：隐藏',
+    },
+    streamLabel: 'Canvas 的内容流（从上到下为写入顺序）',
+    notWritten: '不写 ',
+    canvasLabel: shown => `当前画面：${shown.join('、')}`,
+    prev: '上一步',
+    next: '下一步',
+    legendLatest: '末尾最新组',
+    legendHidden: '隐藏，仍在文件中',
+    legendUndone: '已撤回',
+  },
+  'zh-TW': {
+    title: '末尾最新組',
+    desc: '形狀修正時，原稿標記 renderOnlyWhenLatest，修正結果不標記：有修正結果時只顯示修正結果，復原它之後原稿重新出現（INK-15）。',
+    stepsLabel: '步驟',
+    steps: [
+      { title: '寫下原稿', text: '手繪的圈儲存為 Ink，標記 renderOnlyWhenLatest: true。從末尾向前掃描，它是最後一個區塊，進入末尾最新組，正常顯示。' },
+      { title: '儲存修正結果', text: '軟體把手繪圈修正成橢圓，作為未標記的 Shape 追加在後面。掃描遇到它就停止，末尾最新組為空，原稿隱藏，但仍保留在檔案中。' },
+      { title: '復原修正結果', text: '復原修正結果後，原稿重新成為最後一個有效區塊，回到末尾最新組，再次顯示。' },
+    ],
+    names: { P: '既有筆跡', O: '手繪原稿', R: '修正結果' },
+    status: {
+      undone: '已復原',
+      unmarked: '未標記：正常顯示',
+      shown: '在末尾最新組：顯示',
+      hidden: '不在末尾最新組：隱藏',
+    },
+    streamLabel: 'Canvas 的內容串流（由上到下為寫入順序）',
+    notWritten: '不寫 ',
+    canvasLabel: shown => `目前畫面：${shown.join('、')}`,
+    prev: '上一步',
+    next: '下一步',
+    legendLatest: '末尾最新組',
+    legendHidden: '隱藏，仍在檔案中',
+    legendUndone: '已復原',
+  },
+  'en-US': {
+    title: 'Trailing latest group',
+    desc: 'For shape correction, the original is marked renderOnlyWhenLatest and the correction is not: while the correction exists only the correction is shown, and undoing it brings the original back (INK-15).',
+    stepsLabel: 'Steps',
+    steps: [
+      { title: 'Draw the original', text: 'The hand-drawn circle is saved as Ink marked renderOnlyWhenLatest: true. Scanning backward from the end, it is the last block, so it joins the trailing latest group and is shown normally.' },
+      { title: 'Save the correction', text: 'The app corrects the hand-drawn circle into an ellipse and appends it as an unmarked Shape. The scan stops there, so the trailing latest group is empty and the original is hidden, though it is still saved in the file.' },
+      { title: 'Undo the correction', text: 'Once the correction is undone, the original is the last active block again; it rejoins the trailing latest group and is shown again.' },
+    ],
+    names: { P: 'Existing strokes', O: 'Hand-drawn original', R: 'Correction' },
+    status: {
+      undone: 'Undone',
+      unmarked: 'Unmarked: shown normally',
+      shown: 'In the trailing latest group: shown',
+      hidden: 'Not in the trailing latest group: hidden',
+    },
+    streamLabel: 'Content stream of the Canvas (top to bottom in write order)',
+    notWritten: 'No ',
+    canvasLabel: shown => `Current view: ${shown.join(', ')}`,
+    prev: 'Previous',
+    next: 'Next',
+    legendLatest: 'Trailing latest group',
+    legendHidden: 'Hidden, still in the file',
+    legendUndone: 'Undone',
+  },
+}
+
+const locale = useLocale()
+// 命名为 tr 而不是 t：下方生成 ROUGH 的循环用 t 表示参数角
+const tr = computed(() => COPY[locale.value])
 
 // 已有笔迹：一行手写字
 const WORD = 'M96 80 C100 58 112 58 113 76 C114 92 126 92 130 72 C134 54 146 56 146 74 C146 90 160 92 166 72 C170 58 182 60 184 76 C186 90 198 90 206 72'
@@ -61,7 +147,7 @@ for (let i = 0; i <= 64; i++) {
 const ROUGH_D = polylinePath(ROUGH)
 
 const step = ref(0)
-const current = computed(() => STEPS[step.value])
+const current = computed(() => ({ ...STEPS[step.value], ...tr.value.steps[step.value] }))
 
 const go = (i: number) => {
   step.value = Math.min(STEPS.length - 1, Math.max(0, i))
@@ -80,30 +166,30 @@ const state = computed(() => {
   return written.map((item, i) => {
     const undone = i >= activeCount
     const visible = !undone && (!item.marked || latest.has(item.key))
-    let status: string
-    if (undone) status = '已撤回'
-    else if (!item.marked) status = '未标记：正常显示'
-    else if (visible) status = '在末尾最新组：显示'
-    else status = '不在末尾最新组：隐藏'
+    let status: Status
+    if (undone) status = 'undone'
+    else if (!item.marked) status = 'unmarked'
+    else if (visible) status = 'shown'
+    else status = 'hidden'
     return { ...item, undone, visible, inLatest: latest.has(item.key), status }
   })
 })
 
 const visibleOf = (key: string) => state.value.find(i => i.key === key)
 const canvasLabel = computed(() => {
-  const shown = state.value.filter(i => i.visible).map(i => i.name)
-  return `当前画面：${shown.join('、')}`
+  const shown = state.value.filter(i => i.visible).map(i => tr.value.names[i.key])
+  return tr.value.canvasLabel(shown)
 })
 </script>
 
 <template>
   <UInkFigure
-    title="末尾最新组"
-    desc="形状修正时，原稿标记 renderOnlyWhenLatest，修正结果不标记：有修正结果时只显示修正结果，撤回它后原稿重新出现（INK-15）。"
+    :title="tr.title"
+    :desc="tr.desc"
   >
     <div class="url">
-      <ol class="url-steps" aria-label="步骤">
-        <li v-for="(s, i) in STEPS" :key="i">
+      <ol class="url-steps" :aria-label="tr.stepsLabel">
+        <li v-for="(s, i) in tr.steps" :key="i">
           <button
             type="button"
             class="url-step"
@@ -117,7 +203,7 @@ const canvasLabel = computed(() => {
       </ol>
 
       <div class="url-main">
-        <ol class="url-stream" aria-label="Canvas 的内容流（从上到下为写入顺序）">
+        <ol class="url-stream" :aria-label="tr.streamLabel">
           <li
             v-for="item in state"
             :key="item.key"
@@ -125,11 +211,11 @@ const canvasLabel = computed(() => {
             :class="{ 'is-undone': item.undone, 'is-hidden': !item.undone && !item.visible, 'is-latest': item.inLatest }"
             :data-ink="item.ink"
           >
-            <span class="url-chip__name">{{ item.name }}<span class="url-chip__block">{{ item.block }}</span></span>
+            <span class="url-chip__name">{{ tr.names[item.key] }}<span class="url-chip__block">{{ item.block }}</span></span>
             <code v-if="item.marked" class="uf-code">renderOnlyWhenLatest: true</code>
             <!-- 未标记的块不写该字段（缺省 false），避免读者误以为必须写出 false -->
-            <span v-else>不写 <code class="uf-code">renderOnlyWhenLatest</code></span>
-            <span class="url-chip__status">{{ item.status }}</span>
+            <span v-else>{{ tr.notWritten }}<code class="uf-code">renderOnlyWhenLatest</code></span>
+            <span class="url-chip__status">{{ tr.status[item.status] }}</span>
           </li>
         </ol>
 
@@ -160,12 +246,12 @@ const canvasLabel = computed(() => {
 
     <template #controls>
       <!-- 用 aria-disabled 而不是 disabled：到达尽头时按钮保持焦点 -->
-      <button type="button" class="uf-btn" :aria-disabled="step === 0" @click="go(step - 1)">上一步</button>
-      <button type="button" class="uf-btn" :aria-disabled="step === STEPS.length - 1" @click="go(step + 1)">下一步</button>
+      <button type="button" class="uf-btn" :aria-disabled="step === 0" @click="go(step - 1)">{{ tr.prev }}</button>
+      <button type="button" class="uf-btn" :aria-disabled="step === STEPS.length - 1" @click="go(step + 1)">{{ tr.next }}</button>
       <span class="url-legend">
-        <span class="url-key is-latest">末尾最新组</span>
-        <span class="url-key is-hidden">隐藏，仍在文件中</span>
-        <span class="url-key is-undone">已撤回</span>
+        <span class="url-key is-latest">{{ tr.legendLatest }}</span>
+        <span class="url-key is-hidden">{{ tr.legendHidden }}</span>
+        <span class="url-key is-undone">{{ tr.legendUndone }}</span>
       </span>
     </template>
   </UInkFigure>

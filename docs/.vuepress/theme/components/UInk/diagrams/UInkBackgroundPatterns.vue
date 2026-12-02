@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
 // 页面尺寸与图案间距（CANVAS-9：间距、线色由软件决定，这里取 16）
@@ -21,20 +24,47 @@ const WORD = 'M28 54 C32 36 42 36 43 50 C44 64 54 64 57 48 C60 34 70 36 70 50 C7
 const UNDERLINE = 'M30 74 C62 70 96 72 134 68'
 
 const PATTERNS = [
-  { value: 0, name: 'Blank', label: '空白（缺省）' },
-  { value: 1, name: 'Dots', label: '点阵' },
-  { value: 2, name: 'Grid', label: '方格' },
-]
+  { value: 0, name: 'Blank' },
+  { value: 1, name: 'Dots' },
+  { value: 2, name: 'Grid' },
+] as const
+
+// labels 按 PATTERNS 的顺序排列
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  labels: [string, string, string]
+  aria: (value: number, name: string, label: string) => string
+}> = {
+  'zh-CN': {
+    title: '页面背景图案',
+    desc: '同一页内容换用三种 pattern。背景颜色由 background.color 决定；点阵与方格的间距、线色由软件决定，不认识的取值按 Blank 显示（CANVAS-9）。',
+    labels: ['空白（缺省）', '点阵', '方格'],
+    aria: (value, name, label) => `pattern ${value}（${name}，${label}）的页面`,
+  },
+  'zh-TW': {
+    title: '頁面背景圖案',
+    desc: '同一頁內容換用三種 pattern。背景顏色由 background.color 決定；點陣與方格的間距、線條顏色由軟體決定，無法辨識的值按 Blank 顯示（CANVAS-9）。',
+    labels: ['空白（預設）', '點陣', '方格'],
+    aria: (value, name, label) => `pattern ${value}（${name}，${label}）的頁面`,
+  },
+  'en-US': {
+    title: 'Page background patterns',
+    desc: 'The same page with three patterns. The background color comes from background.color; dot and grid spacing and line color are up to the app, and unknown values are shown as Blank (CANVAS-9).',
+    labels: ['Blank (default)', 'Dots', 'Grid'],
+    aria: (value, name, label) => `Page with pattern ${value} (${name}, ${label})`,
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
 </script>
 
 <template>
-  <UInkFigure
-    title="页面背景图案"
-    desc="同一页内容换用三种 pattern。背景颜色由 background.color 决定；点阵与方格的间距、线色由软件决定，不认识的取值按 Blank 显示（CANVAS-9）。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="ubp">
-      <figure v-for="p in PATTERNS" :key="p.value" class="uf-panel">
-        <svg :viewBox="`0 0 ${PW} ${PH}`" role="img" :aria-label="`pattern ${p.value}（${p.name}，${p.label}）的页面`">
+      <figure v-for="(p, pi) in PATTERNS" :key="p.value" class="uf-panel">
+        <svg :viewBox="`0 0 ${PW} ${PH}`" role="img" :aria-label="t.aria(p.value, p.name, t.labels[pi])">
           <rect x="0" y="0" :width="PW" :height="PH" class="ubp-page" />
           <template v-if="p.value === 1">
             <circle v-for="(d, i) in DOTS" :key="i" :cx="d.x" :cy="d.y" r="1.4" class="ubp-dot" />
@@ -45,7 +75,7 @@ const PATTERNS = [
         </svg>
         <figcaption class="uf-panel__cap">
           <span class="uf-panel__name">{{ p.name }}</span>
-          <span>{{ p.label }}</span>
+          <span>{{ t.labels[pi] }}</span>
           <code class="uf-code">pattern: {{ p.value }}</code>
         </figcaption>
       </figure>

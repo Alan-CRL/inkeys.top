@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { FIT_CONTAIN, FIT_COVER, FIT_FILL, FIT_NONE, circlePath, fitRect, num, type Rect } from '../geometry'
 
@@ -25,11 +27,110 @@ const IMG = [
 ]
 
 const FITS = [
-  { value: FIT_FILL, name: 'Fill', effect: '拉伸铺满框，不保持比例' },
-  { value: FIT_CONTAIN, name: 'Contain', effect: '保持比例完整放进框内，居中，空白处透明' },
-  { value: FIT_COVER, name: 'Cover', effect: '保持比例铺满框，居中，超出部分裁掉' },
-  { value: FIT_NONE, name: 'None', effect: '按原始像素大小放在框的左上角，超出部分裁掉' },
-]
+  { value: FIT_FILL, name: 'Fill' },
+  { value: FIT_CONTAIN, name: 'Contain' },
+  { value: FIT_COVER, name: 'Cover' },
+  { value: FIT_NONE, name: 'None' },
+] as const
+
+type FitName = 'Fill' | 'Contain' | 'Cover' | 'None'
+
+// 读数中的标点随语言变化，所以整段拼接放在字典里
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  effects: Record<FitName, string>
+  srcAria: (crop: string | null) => string
+  srcName: string
+  pixels: string
+  boxName: string
+  label: (name: string, crop: boolean, effect: string) => string
+  period: string
+  cropSet: string
+  cropUnset: string
+  result: string
+  scaleUniform: (p: string) => string
+  scaleXY: (x: string, y: string) => string
+  resultText: (scale: string) => string
+  fitsLabel: string
+  toggle: (on: boolean) => string
+}> = {
+  'zh-CN': {
+    title: 'fit 与 crop',
+    desc: '同一张横图放进一个竖框。先按 crop 取出图片的一部分，再按 fit 放进框里（MEDIA-1）；淡色部分是超出框、被裁掉的内容。',
+    effects: {
+      Fill: '拉伸铺满框，不保持比例',
+      Contain: '保持比例完整放进框内，居中，空白处透明',
+      Cover: '保持比例铺满框，居中，超出部分裁掉',
+      None: '按原始像素大小放在框的左上角，超出部分裁掉',
+    },
+    srcAria: crop => `资源图片 ${SRC.width} × ${SRC.height} 像素${crop ? `，虚线框为 crop ${crop}` : ''}`,
+    srcName: '资源',
+    pixels: `${SRC.width} × ${SRC.height} 像素`,
+    boxName: 'Media 的框',
+    label: (name, crop, effect) => `${SRC.width} × ${SRC.height} 的横图按 fit ${name}${crop ? '、先裁剪' : ''} 放进 ${BOX.width} × ${BOX.height} 的竖框：${effect}。`,
+    period: '。',
+    cropSet: '：只取虚线框内的部分',
+    cropUnset: '未设置，使用整张图片',
+    result: '结果',
+    scaleUniform: p => `缩放 ${p}%`,
+    scaleXY: (x, y) => `横向缩放 ${x}%，纵向 ${y}%`,
+    resultText: scale => `${scale}，画在框内 `,
+    fitsLabel: '选择 fit',
+    toggle: on => `：${on ? '开' : '关'}`,
+  },
+  'zh-TW': {
+    title: 'fit 與 crop',
+    desc: '同一張橫圖放進一個直框。先按 crop 取出圖片的一部分，再按 fit 放進框裡（MEDIA-1）；淡色部分是超出框、被裁掉的內容。',
+    effects: {
+      Fill: '拉伸填滿框，不保持比例',
+      Contain: '保持比例完整放進框內，置中，空白處透明',
+      Cover: '保持比例填滿框，置中，超出部分裁掉',
+      None: '按原始像素大小放在框的左上角，超出部分裁掉',
+    },
+    srcAria: crop => `資源圖片 ${SRC.width} × ${SRC.height} 像素${crop ? `，虛線框為 crop ${crop}` : ''}`,
+    srcName: '資源',
+    pixels: `${SRC.width} × ${SRC.height} 像素`,
+    boxName: 'Media 的框',
+    label: (name, crop, effect) => `${SRC.width} × ${SRC.height} 的橫圖按 fit ${name}${crop ? '、先裁切' : ''} 放進 ${BOX.width} × ${BOX.height} 的直框：${effect}。`,
+    period: '。',
+    cropSet: '：只取虛線框內的部分',
+    cropUnset: '未設定，使用整張圖片',
+    result: '結果',
+    scaleUniform: p => `縮放 ${p}%`,
+    scaleXY: (x, y) => `橫向縮放 ${x}%，縱向 ${y}%`,
+    resultText: scale => `${scale}，畫在框內 `,
+    fitsLabel: '選擇 fit',
+    toggle: on => `：${on ? '開' : '關'}`,
+  },
+  'en-US': {
+    title: 'fit and crop',
+    desc: 'The same landscape image placed in a portrait box. crop first takes part of the image, then fit places it in the box (MEDIA-1); the faded parts fall outside the box and are clipped.',
+    effects: {
+      Fill: 'Stretched to fill the box, ignoring the aspect ratio',
+      Contain: 'Scaled to fit entirely inside the box, keeping the aspect ratio, centered; empty space is transparent',
+      Cover: 'Scaled to fill the box, keeping the aspect ratio, centered; overflow is clipped',
+      None: 'Placed at its original pixel size in the top-left corner of the box; overflow is clipped',
+    },
+    srcAria: crop => `Source image, ${SRC.width} × ${SRC.height} pixels${crop ? `; the dashed frame is crop ${crop}` : ''}`,
+    srcName: 'Source',
+    pixels: `${SRC.width} × ${SRC.height} pixels`,
+    boxName: 'Media box',
+    label: (name, crop, effect) => `A ${SRC.width} × ${SRC.height} landscape image placed with fit ${name}${crop ? ', cropped first,' : ''} into a ${BOX.width} × ${BOX.height} portrait box: ${effect}.`,
+    period: '.',
+    cropSet: ': only the part inside the dashed frame is used',
+    cropUnset: 'Not set; the whole image is used',
+    result: 'Result',
+    scaleUniform: p => `Scaled to ${p}%`,
+    scaleXY: (x, y) => `Scaled ${x}% horizontally, ${y}% vertically`,
+    resultText: scale => `${scale}; drawn in the box at `,
+    fitsLabel: 'Choose fit',
+    toggle: on => `: ${on ? 'on' : 'off'}`,
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
 
 const uid = useId()
 const fit = ref(FIT_FILL)
@@ -48,24 +149,21 @@ const shade = `M0 0 H${SRC.width} V${SRC.height} H0 Z M${CROP.x} ${CROP.y} v${CR
 const f = (v: number) => num(Math.round(v * 10) / 10)
 const scaleText = computed(() => {
   const { scaleX, scaleY } = result.value
-  return Math.abs(scaleX - scaleY) < 1e-9 ? `缩放 ${f(scaleX * 100)}%` : `横向缩放 ${f(scaleX * 100)}%，纵向 ${f(scaleY * 100)}%`
+  return Math.abs(scaleX - scaleY) < 1e-9 ? t.value.scaleUniform(f(scaleX * 100)) : t.value.scaleXY(f(scaleX * 100), f(scaleY * 100))
 })
 const destText = computed(() => {
   const d = result.value.dest
   return `x: ${f(d.x)}, y: ${f(d.y)}, width: ${f(d.width)}, height: ${f(d.height)}`
 })
 const cropText = `{ x: ${CROP.x}, y: ${CROP.y}, width: ${CROP.width}, height: ${CROP.height} }`
-const label = computed(() => `${SRC.width} × ${SRC.height} 的横图按 fit ${current.value.name}${cropOn.value ? '、先裁剪' : ''} 放进 ${BOX.width} × ${BOX.height} 的竖框：${current.value.effect}。`)
+const label = computed(() => t.value.label(current.value.name, cropOn.value, t.value.effects[current.value.name]))
 </script>
 
 <template>
-  <UInkFigure
-    title="fit 与 crop"
-    desc="同一张横图放进一个竖框。先按 crop 取出图片的一部分，再按 fit 放进框里（MEDIA-1）；淡色部分是超出框、被裁掉的内容。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="umf">
       <figure class="uf-panel umf-src">
-        <svg :viewBox="`-6 -6 ${SRC.width + 12} ${SRC.height + 12}`" role="img" :aria-label="`资源图片 ${SRC.width} × ${SRC.height} 像素${cropOn ? `，虚线框为 crop ${cropText}` : ''}`">
+        <svg :viewBox="`-6 -6 ${SRC.width + 12} ${SRC.height + 12}`" role="img" :aria-label="t.srcAria(cropOn ? cropText : null)">
           <path v-for="(el, i) in IMG" :key="i" :d="el.d" :class="el.cls" />
           <template v-if="cropOn">
             <path :d="shade" class="umf-shade" fill-rule="evenodd" />
@@ -74,8 +172,8 @@ const label = computed(() => `${SRC.width} × ${SRC.height} 的横图按 fit ${c
           </template>
         </svg>
         <figcaption class="uf-panel__cap">
-          <span class="uf-panel__name">资源</span>
-          <span>{{ SRC.width }} × {{ SRC.height }} 像素</span>
+          <span class="uf-panel__name">{{ t.srcName }}</span>
+          <span>{{ t.pixels }}</span>
         </figcaption>
       </figure>
 
@@ -105,24 +203,24 @@ const label = computed(() => `${SRC.width} × ${SRC.height} 的横图按 fit ${c
           <rect :width="BOX.width" :height="BOX.height" class="umf-frame" />
         </svg>
         <figcaption class="uf-panel__cap">
-          <span class="uf-panel__name">Media 的框</span>
+          <span class="uf-panel__name">{{ t.boxName }}</span>
           <span><code class="uf-code">width: {{ BOX.width }}</code> <code class="uf-code">height: {{ BOX.height }}</code></span>
         </figcaption>
       </figure>
     </div>
 
     <div class="umf-readout uf-readout" aria-live="polite">
-      <div><strong><code class="uf-code">fit: {{ fit }}</code> {{ current.name }}</strong>{{ current.effect }}。</div>
+      <div><strong><code class="uf-code">fit: {{ fit }}</code> {{ current.name }}</strong>{{ t.effects[current.name] }}{{ t.period }}</div>
       <div>
         <strong>crop</strong>
-        <template v-if="cropOn"><code class="uf-code">{{ cropText }}</code>：只取虚线框内的部分</template>
-        <template v-else>未设置，使用整张图片</template>
+        <template v-if="cropOn"><code class="uf-code">{{ cropText }}</code>{{ t.cropSet }}</template>
+        <template v-else>{{ t.cropUnset }}</template>
       </div>
-      <div><strong>结果</strong>{{ scaleText }}，画在框内 <code class="uf-code">{{ destText }}</code></div>
+      <div><strong>{{ t.result }}</strong>{{ t.resultText(scaleText) }}<code class="uf-code">{{ destText }}</code></div>
     </div>
 
     <template #controls>
-      <div class="umf-fits" role="group" aria-label="选择 fit">
+      <div class="umf-fits" role="group" :aria-label="t.fitsLabel">
         <button
           v-for="x in FITS"
           :key="x.value"
@@ -133,7 +231,7 @@ const label = computed(() => `${SRC.width} × ${SRC.height} 的横图按 fit ${c
         >{{ x.value }} {{ x.name }}</button>
       </div>
       <button type="button" class="uf-btn" :aria-pressed="cropOn" @click="cropOn = !cropOn">
-        <span class="uf-mono">crop</span>：{{ cropOn ? '开' : '关' }}
+        <span class="uf-mono">crop</span>{{ t.toggle(cropOn) }}
       </button>
     </template>
   </UInkFigure>

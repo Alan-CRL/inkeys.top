@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 import { num, viewportMap, viewportMatrix, visibleRect, type Point } from '../geometry'
 
@@ -24,6 +26,67 @@ const GRID = (() => {
   return parts.join(' ')
 })()
 
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  canvasSub: string
+  canvasLabel: (x: string, y: string, w: string, h: string) => string
+  device: string
+  pixels: (w: number, h: number) => string
+  deviceLabel: (scale: string, x: string, y: string, inside: boolean) => string
+  point: string
+  offscreen: string
+  visible: string
+  range: (dw: number, dh: number, scale: string, w: string, h: string) => string
+  reset: string
+}> = {
+  'zh-CN': {
+    title: 'viewport 映射',
+    desc: 'viewport 决定 Device 左上角对着 Canvas 的哪个位置、放大多少倍。拖动左图中的取景框，或用下方滑块调整。',
+    canvasSub: 'Canvas 坐标，网格间距 40',
+    canvasLabel: (x, y, w, h) => `Canvas 上的笔迹与图形，取景框从 (${x}, ${y}) 开始，宽 ${w}、高 ${h}，表示 Device 当前能看到的范围。`,
+    device: 'Device 显示',
+    pixels: (w, h) => `${w} × ${h} 像素`,
+    deviceLabel: (scale, x, y, inside) => `Device 上显示的内容：Canvas 按 scale ${scale} 放大，P 点位于 Device 坐标 (${x}, ${y})${inside ? '' : '，在屏幕之外'}。`,
+    point: 'P 点',
+    offscreen: '（在屏幕之外）',
+    visible: '可见范围',
+    range: (dw, dh, scale, w, h) => `宽 ${dw} / ${scale} = ${w}，高 ${dh} / ${scale} = ${h}`,
+    reset: '复位',
+  },
+  'zh-TW': {
+    title: 'viewport 對應',
+    desc: 'viewport 決定 Device 左上角對著 Canvas 的哪個位置、放大多少倍。拖曳左圖中的取景框，或用下方滑桿調整。',
+    canvasSub: 'Canvas 座標，格線間距 40',
+    canvasLabel: (x, y, w, h) => `Canvas 上的筆跡與圖形，取景框從 (${x}, ${y}) 開始，寬 ${w}、高 ${h}，表示 Device 目前能看到的範圍。`,
+    device: 'Device 顯示',
+    pixels: (w, h) => `${w} × ${h} 像素`,
+    deviceLabel: (scale, x, y, inside) => `Device 上顯示的內容：Canvas 按 scale ${scale} 放大，P 點位於 Device 座標 (${x}, ${y})${inside ? '' : '，在螢幕之外'}。`,
+    point: 'P 點',
+    offscreen: '（在螢幕之外）',
+    visible: '可見範圍',
+    range: (dw, dh, scale, w, h) => `寬 ${dw} / ${scale} = ${w}，高 ${dh} / ${scale} = ${h}`,
+    reset: '重設',
+  },
+  'en-US': {
+    title: 'viewport mapping',
+    desc: 'viewport sets which point on the Canvas the top-left corner of the Device faces, and how much it is magnified. Drag the frame in the left view, or use the sliders below.',
+    canvasSub: 'Canvas coordinates, grid spacing 40',
+    canvasLabel: (x, y, w, h) => `Strokes and shapes on the Canvas. The frame starts at (${x}, ${y}) and is ${w} wide and ${h} high: the area the Device can currently see.`,
+    device: 'Device view',
+    pixels: (w, h) => `${w} × ${h} pixels`,
+    deviceLabel: (scale, x, y, inside) => `What the Device shows: the Canvas magnified by scale ${scale}; point P is at Device coordinates (${x}, ${y})${inside ? '' : ', off screen'}.`,
+    point: 'Point P',
+    offscreen: '(off screen)',
+    visible: 'Visible area',
+    range: (dw, dh, scale, w, h) => `width ${dw} / ${scale} = ${w}, height ${dh} / ${scale} = ${h}`,
+    reset: 'Reset',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
 const uid = useId()
 const vx = ref(DEFAULT.x)
 const vy = ref(DEFAULT.y)
@@ -44,7 +107,7 @@ const readout = computed(() => ({
   vp: `{ x: ${f(vx.value)}, y: ${f(vy.value)}, scale: ${f(vs.value)} }`,
   dx: `(${P.x} − ${term(vx.value)}) × ${f(vs.value)} = ${f(device.value.x)}`,
   dy: `(${P.y} − ${term(vy.value)}) × ${f(vs.value)} = ${f(device.value.y)}`,
-  range: `宽 ${DEVICE.width} / ${f(vs.value)} = ${f(frame.value.width)}，高 ${DEVICE.height} / ${f(vs.value)} = ${f(frame.value.height)}`,
+  range: t.value.range(DEVICE.width, DEVICE.height, f(vs.value), f(frame.value.width), f(frame.value.height)),
 }))
 
 const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v))
@@ -89,17 +152,17 @@ const reset = () => {
 
 <template>
   <UInkFigure
-    title="viewport 映射"
-    desc="viewport 决定 Device 左上角对着 Canvas 的哪个位置、放大多少倍。拖动左图中的取景框，或用下方滑块调整。"
+    :title="t.title"
+    :desc="t.desc"
   >
     <div class="uvm">
       <div class="uvm-pane">
-        <div class="uvm-pane__title">Canvas<span>Canvas 坐标，网格间距 40</span></div>
+        <div class="uvm-pane__title">Canvas<span>{{ t.canvasSub }}</span></div>
         <svg
           ref="world"
           :viewBox="`${WORLD.x} ${WORLD.y} ${WORLD.width} ${WORLD.height}`"
           role="img"
-          :aria-label="`Canvas 上的笔迹与图形，取景框从 (${f(vx)}, ${f(vy)}) 开始，宽 ${f(frame.width)}、高 ${f(frame.height)}，表示 Device 当前能看到的范围。`"
+          :aria-label="t.canvasLabel(f(vx), f(vy), f(frame.width), f(frame.height))"
         >
           <path :d="GRID" class="uvm-grid" />
           <path :d="`M0 ${WORLD.y} V${WORLD.y + WORLD.height} M${WORLD.x} 0 H${WORLD.x + WORLD.width}`" class="uvm-axis" />
@@ -126,12 +189,12 @@ const reset = () => {
       </div>
 
       <div class="uvm-pane">
-        <div class="uvm-pane__title">Device 显示<span>{{ DEVICE.width }} × {{ DEVICE.height }} 像素</span></div>
+        <div class="uvm-pane__title">{{ t.device }}<span>{{ t.pixels(DEVICE.width, DEVICE.height) }}</span></div>
         <svg
           class="uvm-device"
           :viewBox="`0 0 ${DEVICE.width} ${DEVICE.height}`"
           role="img"
-          :aria-label="`Device 上显示的内容：Canvas 按 scale ${f(vs)} 放大，P 点位于 Device 坐标 (${f(device.x)}, ${f(device.y)})${pInside ? '' : '，在屏幕之外'}。`"
+          :aria-label="t.deviceLabel(f(vs), f(device.x), f(device.y), pInside)"
         >
           <defs>
             <clipPath :id="`${uid}-clip`">
@@ -162,12 +225,12 @@ const reset = () => {
     <div class="uvm-readout uf-readout" aria-live="polite">
       <div><strong>viewport</strong> <code class="uf-code">{{ readout.vp }}</code></div>
       <div>
-        <strong>P 点</strong>Canvas <code class="uf-code">({{ P.x }}, {{ P.y }})</code> → Device
+        <strong>{{ t.point }}</strong>Canvas <code class="uf-code">({{ P.x }}, {{ P.y }})</code> → Device
         <code class="uf-code">deviceX = {{ readout.dx }}</code>
         <code class="uf-code">deviceY = {{ readout.dy }}</code>
-        <span v-if="!pInside">（在屏幕之外）</span>
+        <span v-if="!pInside">{{ t.offscreen }}</span>
       </div>
-      <div><strong>可见范围</strong>{{ readout.range }}</div>
+      <div><strong>{{ t.visible }}</strong>{{ readout.range }}</div>
     </div>
 
     <template #controls>
@@ -187,7 +250,7 @@ const reset = () => {
           <input v-model.number="vs" type="range" :style="fill(vs, RANGE.scale)" :min="RANGE.scale[0]" :max="RANGE.scale[1]" step="0.05" aria-label="viewport.scale">
           <output>{{ f(vs) }}</output>
         </label>
-        <button type="button" class="uf-btn" @click="reset">复位</button>
+        <button type="button" class="uf-btn" @click="reset">{{ t.reset }}</button>
       </div>
     </template>
   </UInkFigure>

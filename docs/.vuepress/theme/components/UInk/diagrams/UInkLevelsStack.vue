@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
+// en 是名称旁的英文小字；英文页面名称本身就是英文，en 留空不显示
 interface Level {
-  key: string
   name: string
   en: string
   text: string
@@ -10,46 +13,95 @@ interface Level {
 }
 
 // 从外到内：完整级包含标准级，标准级包含基础级，基础级包含核心级（levels.md 分级矩阵）
-const LEVELS: Level[] = [
-  { key: 'full', name: '完整级', en: 'Full', text: '全部能力', keys: 'PDF 与音视频、多图层、多 Device、HDR 颜色、图形预设' },
-  { key: 'standard', name: '标准级', en: 'Standard', text: '课堂批注软件的日常场景', keys: '图片、viewport、PPT 绑定、图形对象层、分组撤回' },
-  { key: 'basic', name: '基础级', en: 'Basic', text: '笔迹和图形的外观正确', keys: '透明度、荧光笔、笔尖与端帽、虚线与箭头、页面背景' },
-  { key: 'core', name: '核心级', en: 'Core', text: '多页的笔迹和基础图形都画在原处', keys: '多页、Pen 笔迹、七种基础图形、fallback 颜色' },
-]
+const LEVEL_KEYS = ['full', 'standard', 'basic', 'core'] as const
+
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  sep: string
+  levels: Record<typeof LEVEL_KEYS[number], Level>
+  plugName: string
+  plugText: string
+  plugExample: string
+}> = {
+  'zh-CN': {
+    title: '五个等级',
+    desc: '四个主等级逐级包含：高等级满足低等级的全部要求。Inkeys 附加级是一块插件，可以叠加在任一主等级上。',
+    sep: '：',
+    levels: {
+      full: { name: '完整级', en: 'Full', text: '全部能力', keys: 'PDF 与音视频、多图层、多 Device、HDR 颜色、图形预设' },
+      standard: { name: '标准级', en: 'Standard', text: '课堂批注软件的日常场景', keys: '图片、viewport、PPT 绑定、图形对象层、分组撤回' },
+      basic: { name: '基础级', en: 'Basic', text: '笔迹和图形的外观正确', keys: '透明度、荧光笔、笔尖与端帽、虚线与箭头、页面背景' },
+      core: { name: '核心级', en: 'Core', text: '多页的笔迹和基础图形都画在原处', keys: '多页、Pen 笔迹、七种基础图形、fallback 颜色' },
+    },
+    plugName: 'Inkeys 附加级',
+    plugText: 'Inkeys 特有的橡皮与 Clear：Erase Ink 与橡皮笔尖、Clear 与跨 Clear 撤回',
+    plugExample: '可以叠加在任一主等级上，例如“标准级 + Inkeys 附加级”。',
+  },
+  'zh-TW': {
+    title: '五個等級',
+    desc: '四個主等級逐級包含：高等級滿足低等級的全部要求。Inkeys 附加級是一個外掛模組，可以疊加在任一主等級上。',
+    sep: '：',
+    levels: {
+      full: { name: '完整級', en: 'Full', text: '全部能力', keys: 'PDF、音訊與影片、多圖層、多 Device、HDR 色彩、圖形預設' },
+      standard: { name: '標準級', en: 'Standard', text: '課堂批註軟體的日常情境', keys: '圖片、viewport、PPT 綁定、圖形物件層、分組復原' },
+      basic: { name: '基礎級', en: 'Basic', text: '筆跡和圖形的外觀正確', keys: '透明度、螢光筆、筆尖與端帽、虛線與箭頭、頁面背景' },
+      core: { name: '核心級', en: 'Core', text: '多頁的筆跡和基礎圖形都畫在原處', keys: '多頁、Pen 筆跡、七種基礎圖形、fallback 顏色' },
+    },
+    plugName: 'Inkeys 附加級',
+    plugText: 'Inkeys 特有的橡皮擦與 Clear：Erase Ink 與橡皮擦筆尖、Clear 與跨 Clear 復原',
+    plugExample: '可以疊加在任一主等級上，例如「標準級 + Inkeys 附加級」。',
+  },
+  'en-US': {
+    title: 'Five levels',
+    desc: 'The four main levels nest: a higher level meets every requirement of the levels below it. The Inkeys extension is an add-on that can be stacked on any main level.',
+    sep: ': ',
+    levels: {
+      full: { name: 'Full', en: '', text: 'Every capability', keys: 'PDF, audio and video, multiple layers, multiple Devices, HDR color, shape presets' },
+      standard: { name: 'Standard', en: '', text: 'Everyday classroom annotation', keys: 'images, viewport, PowerPoint binding, shape object layer, grouped undo' },
+      basic: { name: 'Basic', en: '', text: 'Strokes and shapes look right', keys: 'opacity, highlighter, nibs and caps, dashes and arrows, page backgrounds' },
+      core: { name: 'Core', en: '', text: 'Strokes and basic shapes on every page are drawn in place', keys: 'multiple pages, Pen strokes, seven basic shapes, fallback colors' },
+    },
+    plugName: 'Inkeys extension',
+    plugText: 'The Inkeys-specific eraser and Clear: Erase Ink and eraser nibs, Clear and undo across Clear',
+    plugExample: 'Can be stacked on any main level, e.g. "Standard + Inkeys extension".',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+const LEVELS = computed(() => LEVEL_KEYS.map(key => ({ key, ...t.value.levels[key] })))
 </script>
 
 <template>
-  <UInkFigure
-    title="五个等级"
-    desc="四个主等级逐级包含：高等级满足低等级的全部要求。Inkeys 附加级是一块插件，可以叠加在任一主等级上。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="uls">
       <!-- 嵌套结构本身就是“包含”关系；用递归模板会更绕，这里直接按层级写四层 -->
       <div class="uls-stack">
         <div class="uls-level" :data-level="LEVELS[0].key">
           <div class="uls-head">
-            <span class="uls-name">{{ LEVELS[0].name }}<span class="uls-en">{{ LEVELS[0].en }}</span></span>
+            <span class="uls-name">{{ LEVELS[0].name }}<span v-if="LEVELS[0].en" class="uls-en">{{ LEVELS[0].en }}</span></span>
             <span class="uls-socket" aria-hidden="true">+ Inkeys</span>
           </div>
-          <div class="uls-text">{{ LEVELS[0].text }}：{{ LEVELS[0].keys }}</div>
+          <div class="uls-text">{{ LEVELS[0].text }}{{ t.sep }}{{ LEVELS[0].keys }}</div>
           <div class="uls-level" :data-level="LEVELS[1].key">
             <div class="uls-head">
-              <span class="uls-name">{{ LEVELS[1].name }}<span class="uls-en">{{ LEVELS[1].en }}</span></span>
+              <span class="uls-name">{{ LEVELS[1].name }}<span v-if="LEVELS[1].en" class="uls-en">{{ LEVELS[1].en }}</span></span>
               <span class="uls-socket" aria-hidden="true">+ Inkeys</span>
             </div>
-            <div class="uls-text">{{ LEVELS[1].text }}：{{ LEVELS[1].keys }}</div>
+            <div class="uls-text">{{ LEVELS[1].text }}{{ t.sep }}{{ LEVELS[1].keys }}</div>
             <div class="uls-level" :data-level="LEVELS[2].key">
               <div class="uls-head">
-                <span class="uls-name">{{ LEVELS[2].name }}<span class="uls-en">{{ LEVELS[2].en }}</span></span>
+                <span class="uls-name">{{ LEVELS[2].name }}<span v-if="LEVELS[2].en" class="uls-en">{{ LEVELS[2].en }}</span></span>
                 <span class="uls-socket" aria-hidden="true">+ Inkeys</span>
               </div>
-              <div class="uls-text">{{ LEVELS[2].text }}：{{ LEVELS[2].keys }}</div>
+              <div class="uls-text">{{ LEVELS[2].text }}{{ t.sep }}{{ LEVELS[2].keys }}</div>
               <div class="uls-level" :data-level="LEVELS[3].key">
                 <div class="uls-head">
-                  <span class="uls-name">{{ LEVELS[3].name }}<span class="uls-en">{{ LEVELS[3].en }}</span></span>
+                  <span class="uls-name">{{ LEVELS[3].name }}<span v-if="LEVELS[3].en" class="uls-en">{{ LEVELS[3].en }}</span></span>
                   <span class="uls-socket" aria-hidden="true">+ Inkeys</span>
                 </div>
-                <div class="uls-text">{{ LEVELS[3].text }}：{{ LEVELS[3].keys }}</div>
+                <div class="uls-text">{{ LEVELS[3].text }}{{ t.sep }}{{ LEVELS[3].keys }}</div>
               </div>
             </div>
           </div>
@@ -59,9 +111,9 @@ const LEVELS: Level[] = [
       <div class="uls-join" aria-hidden="true">+</div>
 
       <div class="uls-plug">
-        <div class="uls-name">Inkeys 附加级</div>
-        <div class="uls-text">Inkeys 特有的橡皮与 Clear：Erase Ink 与橡皮笔尖、Clear 与跨 Clear 撤回</div>
-        <div class="uls-example">可以叠加在任一主等级上，例如“标准级 + Inkeys 附加级”。</div>
+        <div class="uls-name">{{ t.plugName }}</div>
+        <div class="uls-text">{{ t.plugText }}</div>
+        <div class="uls-example">{{ t.plugExample }}</div>
       </div>
     </div>
   </UInkFigure>

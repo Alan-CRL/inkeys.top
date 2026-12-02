@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
 interface Item {
@@ -43,15 +45,95 @@ const state = computed(() => {
   return { items, shown }
 })
 
-const STATUS_TEXT = { undone: '已撤回', shown: '显示中', hidden: '被 Clear 隐藏', clear: '生效' }
+type Status = 'undone' | 'shown' | 'hidden' | 'clear'
 
-// 画面序列：撤回 0–5 组时依次为 C、空、B、空、A、空
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  streamLabel: string
+  status: Record<Status, string>
+  canvasAria: (shown: string[]) => string
+  blankCanvas: string
+  seqLabel: string
+  empty: string
+  summary: (undone: number, last: string, shown: string[]) => string
+  undo: string
+  redo: string
+  legendShown: string
+  legendHidden: string
+  legendUndone: string
+}> = {
+  'zh-CN': {
+    title: 'Clear 区间与撤回',
+    desc: 'Clear 让此前的内容从画面上消失，但它们仍在文件里。从尾部逐组撤回，画面依次变为 C → 空 → B → 空 → A（CLEAR-5）。',
+    streamLabel: '同一个 Canvas 的内容流',
+    status: { undone: '已撤回', shown: '显示中', hidden: '被 Clear 隐藏', clear: '生效' },
+    canvasAria: shown => `当前画面：${shown.length ? shown.join('、') : '空白画布'}`,
+    blankCanvas: '空白画布',
+    seqLabel: '撤回 0 到 5 组时的画面',
+    empty: '空',
+    summary: (undone, last, shown) => {
+      const view = shown.length ? `显示 ${shown.join('、')}` : '画布为空'
+      return undone === 0 ? `全部内容生效，${view}。` : `已撤回 ${undone} 组（最近撤回 ${last}），${view}。`
+    },
+    undo: '撤回',
+    redo: '重做',
+    legendShown: '显示中',
+    legendHidden: '被 Clear 隐藏，仍在文件中',
+    legendUndone: '已撤回',
+  },
+  'zh-TW': {
+    title: 'Clear 區間與復原',
+    desc: 'Clear 讓此前的內容從畫面上消失，但它們仍在檔案裡。從尾端逐組復原，畫面依序變為 C → 空 → B → 空 → A（CLEAR-5）。',
+    streamLabel: '同一個 Canvas 的內容串流',
+    status: { undone: '已復原', shown: '顯示中', hidden: '被 Clear 隱藏', clear: '生效' },
+    canvasAria: shown => `目前畫面：${shown.length ? shown.join('、') : '空白畫布'}`,
+    blankCanvas: '空白畫布',
+    seqLabel: '復原 0 到 5 組時的畫面',
+    empty: '空',
+    summary: (undone, last, shown) => {
+      const view = shown.length ? `顯示 ${shown.join('、')}` : '畫布為空'
+      return undone === 0 ? `全部內容生效，${view}。` : `已復原 ${undone} 組（最近復原 ${last}），${view}。`
+    },
+    undo: '復原',
+    redo: '取消復原',
+    legendShown: '顯示中',
+    legendHidden: '被 Clear 隱藏，仍在檔案中',
+    legendUndone: '已復原',
+  },
+  'en-US': {
+    title: 'Clear intervals and undo',
+    desc: 'Clear removes earlier content from view, but it stays in the file. Undoing group by group from the end, the canvas shows C → empty → B → empty → A (CLEAR-5).',
+    streamLabel: 'Content stream of one Canvas',
+    status: { undone: 'Undone', shown: 'Shown', hidden: 'Hidden by Clear', clear: 'In effect' },
+    canvasAria: shown => `Current canvas: ${shown.length ? shown.join(', ') : 'blank'}`,
+    blankCanvas: 'Blank canvas',
+    seqLabel: 'Canvas after undoing 0 to 5 groups',
+    empty: 'empty',
+    summary: (undone, last, shown) => {
+      const view = shown.length ? `showing ${shown.join(', ')}` : 'the canvas is empty'
+      return undone === 0
+        ? `Everything is in effect; ${view}.`
+        : `${undone} ${undone === 1 ? 'group' : 'groups'} undone (most recent: ${last}); ${view}.`
+    },
+    undo: 'Undo',
+    redo: 'Redo',
+    legendShown: 'Shown',
+    legendHidden: 'Hidden by Clear, still in the file',
+    legendUndone: 'Undone',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
+// 画面序列：撤回 0–5 组时依次为 C、空、B、空、A、空（只存名字，“空”的显示文字按语言取）
 const SEQUENCE = Array.from({ length: STREAM.length + 1 }, (_, k) => {
   const active = STREAM.length - k
   let last = -1
   for (let i = 0; i < active; i++) if (STREAM[i].kind === 'clear') last = i
   const names = STREAM.slice(last + 1, active).filter(i => i.kind === 'ink').map(i => i.name)
-  return names.length ? names.join(' ') : '空'
+  return names.length ? names.join(' ') : ''
 })
 
 const undo = () => {
@@ -62,19 +144,15 @@ const redo = () => {
 }
 
 const summary = computed(() => {
-  const view = state.value.shown.length ? `显示 ${state.value.shown.join('、')}` : '画布为空'
   const last = STREAM[STREAM.length - undone.value]
-  return undone.value === 0 ? `全部内容生效，${view}。` : `已撤回 ${undone.value} 组（最近撤回 ${last.name}），${view}。`
+  return t.value.summary(undone.value, last?.name ?? '', state.value.shown)
 })
 </script>
 
 <template>
-  <UInkFigure
-    title="Clear 区间与撤回"
-    desc="Clear 让此前的内容从画面上消失，但它们仍在文件里。从尾部逐组撤回，画面依次变为 C → 空 → B → 空 → A（CLEAR-5）。"
-  >
+  <UInkFigure :title="t.title" :desc="t.desc">
     <div class="uci">
-      <ol class="uci-stream" aria-label="同一个 Canvas 的内容流">
+      <ol class="uci-stream" :aria-label="t.streamLabel">
         <li
           v-for="item in state.items"
           :key="item.name"
@@ -84,20 +162,20 @@ const summary = computed(() => {
         >
           <span class="uci-chip__name">{{ item.name }}</span>
           <code class="uf-code">undoId {{ item.undoId }}</code>
-          <span class="uci-chip__status">{{ STATUS_TEXT[item.status] }}</span>
+          <span class="uci-chip__status">{{ t.status[item.status] }}</span>
         </li>
       </ol>
 
-      <svg class="uci-canvas" viewBox="0 0 340 130" role="img" :aria-label="`当前画面：${state.shown.length ? state.shown.join('、') : '空白画布'}`">
+      <svg class="uci-canvas" viewBox="0 0 340 130" role="img" :aria-label="t.canvasAria(state.shown)">
         <template v-for="item in state.items" :key="item.name">
           <path v-if="item.status === 'shown'" :d="DRAWINGS[item.name]" class="uci-ink" :class="`uf-stroke-${item.ink}`" />
         </template>
-        <text v-if="!state.shown.length" x="170" y="72" class="uf-text uci-empty" text-anchor="middle">空白画布</text>
+        <text v-if="!state.shown.length" x="170" y="72" class="uf-text uci-empty" text-anchor="middle">{{ t.blankCanvas }}</text>
       </svg>
 
-      <ol class="uci-seq" aria-label="撤回 0 到 5 组时的画面">
+      <ol class="uci-seq" :aria-label="t.seqLabel">
         <li v-for="(s, k) in SEQUENCE" :key="k" :class="{ 'is-current': k === undone }" :aria-current="k === undone ? 'step' : undefined">
-          {{ s }}
+          {{ s || t.empty }}
         </li>
       </ol>
 
@@ -106,12 +184,12 @@ const summary = computed(() => {
 
     <template #controls>
       <!-- 用 aria-disabled 而不是 disabled：到达尽头时按钮保持焦点，键盘用户不会丢失位置 -->
-      <button type="button" class="uf-btn" :aria-disabled="undone >= STREAM.length" @click="undo">撤回</button>
-      <button type="button" class="uf-btn" :aria-disabled="undone === 0" @click="redo">重做</button>
+      <button type="button" class="uf-btn" :aria-disabled="undone >= STREAM.length" @click="undo">{{ t.undo }}</button>
+      <button type="button" class="uf-btn" :aria-disabled="undone === 0" @click="redo">{{ t.redo }}</button>
       <span class="uci-legend">
-        <span class="uci-key is-shown">显示中</span>
-        <span class="uci-key is-hidden">被 Clear 隐藏，仍在文件中</span>
-        <span class="uci-key is-undone">已撤回</span>
+        <span class="uci-key is-shown">{{ t.legendShown }}</span>
+        <span class="uci-key is-hidden">{{ t.legendHidden }}</span>
+        <span class="uci-key is-undone">{{ t.legendUndone }}</span>
       </span>
     </template>
   </UInkFigure>

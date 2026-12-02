@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { Locale } from '../../../../i18n/locales'
+import { useLocale } from '../../../../i18n/useLocale'
 import UInkFigure from '../UInkFigure.vue'
 
 type Page = 'P1' | 'P2' | 'P2′' | 'P3'
@@ -7,12 +9,11 @@ type Page = 'P1' | 'P2' | 'P2′' | 'P3'
 interface Chip {
   name: string
   index?: number
-  tag?: '被替代' | '追加'
+  // 状态用英文 key，显示文字从 COPY.tags 取
+  tag?: 'replaced' | 'appended'
 }
 
 interface Step {
-  title: string
-  text: string
   file: Chip[]
   // null：这一步还没有读取
   view: Page[] | null
@@ -23,26 +24,18 @@ const HEADER: Chip = { name: 'Header' }
 // SAVE-10、FILE-8：相同 Canvas 唯一键以最后出现的为准；SAVE-14：按 pageIndex 排序；SAVE-16：整理
 const STEPS: Step[] = [
   {
-    title: '写入三页',
-    text: '完整保存后，文件中依次是 P1、P2、P3，各自是一个 Canvas 及其内容块。',
     file: [HEADER, { name: 'P1', index: 0 }, { name: 'P2', index: 1 }, { name: 'P3', index: 2 }],
     view: ['P1', 'P2', 'P3'],
   },
   {
-    title: '按页追加 P2′',
-    text: '第 2 页改动后，把它的完整新版本 P2′ 追加到文件末尾，其他页不用重写。P2′ 与 P2 的 Canvas 唯一键相同。',
-    file: [HEADER, { name: 'P1', index: 0 }, { name: 'P2', index: 1, tag: '被替代' }, { name: 'P3', index: 2 }, { name: 'P2′', index: 1, tag: '追加' }],
+    file: [HEADER, { name: 'P1', index: 0 }, { name: 'P2', index: 1, tag: 'replaced' }, { name: 'P3', index: 2 }, { name: 'P2′', index: 1, tag: 'appended' }],
     view: null,
   },
   {
-    title: '读取',
-    text: '读取器遇到相同的唯一键时以最后出现的为准，旧的 P2 不再显示；页面按 pageIndex 排序，显示 P1、P2′、P3。',
-    file: [HEADER, { name: 'P1', index: 0 }, { name: 'P2', index: 1, tag: '被替代' }, { name: 'P3', index: 2 }, { name: 'P2′', index: 1 }],
+    file: [HEADER, { name: 'P1', index: 0 }, { name: 'P2', index: 1, tag: 'replaced' }, { name: 'P3', index: 2 }, { name: 'P2′', index: 1 }],
     view: ['P1', 'P2′', 'P3'],
   },
   {
-    title: '整理',
-    text: '整理就是一次完整保存：只保留每个唯一键的最后一个版本，文件重新变成紧凑的 P1、P2′、P3。',
     file: [HEADER, { name: 'P1', index: 0 }, { name: 'P2′', index: 1 }, { name: 'P3', index: 2 }],
     view: ['P1', 'P2′', 'P3'],
   },
@@ -59,8 +52,93 @@ const PAGES: Record<Page, { d: string, cls: string }[]> = {
   'P3': [{ d: 'M18 34 H70 M18 48 H86 M18 62 H58', cls: 'uf-stroke-blue upa-thin' }],
 }
 
+// steps 与 STEPS 按下标一一对应
+const COPY: Record<Locale, {
+  title: string
+  desc: string
+  stepsLabel: string
+  steps: { title: string, text: string }[]
+  fileRow: string
+  fileLabel: (chips: { name: string, tag?: string }[]) => string
+  viewRow: string
+  pending: string
+  page: (page: string) => string
+  tags: Record<NonNullable<Chip['tag']>, string>
+  prev: string
+  next: string
+  play: string
+  stop: string
+}> = {
+  'zh-CN': {
+    title: '按页追加',
+    desc: '改动过的页面整页追加到文件末尾；读取器以最后出现的版本为准，整理后文件恢复紧凑。',
+    stepsLabel: '步骤',
+    steps: [
+      { title: '写入三页', text: '完整保存后，文件中依次是 P1、P2、P3，各自是一个 Canvas 及其内容块。' },
+      { title: '按页追加 P2′', text: '第 2 页改动后，把它的完整新版本 P2′ 追加到文件末尾，其他页不用重写。P2′ 与 P2 的 Canvas 唯一键相同。' },
+      { title: '读取', text: '读取器遇到相同的唯一键时以最后出现的为准，旧的 P2 不再显示；页面按 pageIndex 排序，显示 P1、P2′、P3。' },
+      { title: '整理', text: '整理就是一次完整保存：只保留每个唯一键的最后一个版本，文件重新变成紧凑的 P1、P2′、P3。' },
+    ],
+    fileRow: '文件（对象流）',
+    fileLabel: chips => `文件中的对象：${chips.map(c => c.name + (c.tag ? `（${c.tag}）` : '')).join('、')}`,
+    viewRow: '读取器显示（按 pageIndex）',
+    pending: '读取器从头读到尾，下一步看它显示什么。',
+    page: page => `页面 ${page}`,
+    tags: { replaced: '被替代', appended: '追加' },
+    prev: '上一步',
+    next: '下一步',
+    play: '自动播放',
+    stop: '停止自动播放',
+  },
+  'zh-TW': {
+    title: '按頁追加',
+    desc: '改動過的頁面整頁追加到檔案末尾；讀取器以最後出現的版本為準，整理後檔案恢復緊湊。',
+    stepsLabel: '步驟',
+    steps: [
+      { title: '寫入三頁', text: '完整儲存後，檔案中依序是 P1、P2、P3，各自是一個 Canvas 及其內容區塊。' },
+      { title: '按頁追加 P2′', text: '第 2 頁改動後，把它完整的新版本 P2′ 追加到檔案末尾，其他頁不必重寫。P2′ 與 P2 的 Canvas 唯一鍵相同。' },
+      { title: '讀取', text: '讀取器遇到相同的唯一鍵時以最後出現的為準，舊的 P2 不再顯示；頁面按 pageIndex 排序，顯示 P1、P2′、P3。' },
+      { title: '整理', text: '整理就是一次完整儲存：只保留每個唯一鍵的最後一個版本，檔案重新變回緊湊的 P1、P2′、P3。' },
+    ],
+    fileRow: '檔案（物件串流）',
+    fileLabel: chips => `檔案中的物件：${chips.map(c => c.name + (c.tag ? `（${c.tag}）` : '')).join('、')}`,
+    viewRow: '讀取器顯示（按 pageIndex）',
+    pending: '讀取器從頭讀到尾，下一步看它顯示什麼。',
+    page: page => `頁面 ${page}`,
+    tags: { replaced: '被取代', appended: '追加' },
+    prev: '上一步',
+    next: '下一步',
+    play: '自動播放',
+    stop: '停止自動播放',
+  },
+  'en-US': {
+    title: 'Page append',
+    desc: 'A changed page is appended in full to the end of the file. Readers use the last version they meet, and compacting makes the file tight again.',
+    stepsLabel: 'Steps',
+    steps: [
+      { title: 'Write three pages', text: 'After a full save, the file holds P1, P2 and P3 in order, each a Canvas followed by its content blocks.' },
+      { title: 'Append P2′', text: 'After page 2 changes, its complete new version P2′ is appended to the end of the file; the other pages are not rewritten. P2′ has the same Canvas unique key as P2.' },
+      { title: 'Read', text: 'When a reader meets the same unique key again, the last one wins, so the old P2 is no longer shown. Pages are sorted by pageIndex: P1, P2′, P3.' },
+      { title: 'Compact', text: 'Compacting is simply a full save: only the last version of each unique key is kept, and the file becomes a compact P1, P2′, P3 again.' },
+    ],
+    fileRow: 'File (object stream)',
+    fileLabel: chips => `Objects in the file: ${chips.map(c => c.name + (c.tag ? ` (${c.tag})` : '')).join(', ')}`,
+    viewRow: 'Reader shows (by pageIndex)',
+    pending: 'The reader reads from start to end; the next step shows what it displays.',
+    page: page => `Page ${page}`,
+    tags: { replaced: 'superseded', appended: 'appended' },
+    prev: 'Previous',
+    next: 'Next',
+    play: 'Autoplay',
+    stop: 'Stop autoplay',
+  },
+}
+
+const locale = useLocale()
+const t = computed(() => COPY[locale.value])
+
 const step = ref(0)
-const current = computed(() => STEPS[step.value])
+const current = computed(() => ({ ...STEPS[step.value], ...t.value.steps[step.value] }))
 
 const go = (i: number) => {
   step.value = Math.min(STEPS.length - 1, Math.max(0, i))
@@ -109,12 +187,12 @@ const playState = computed(() => (!autoplay.value ? 'off' : inView.value ? 'play
 
 <template>
   <UInkFigure
-    title="按页追加"
-    desc="改动过的页面整页追加到文件末尾；读取器以最后出现的版本为准，整理后文件恢复紧凑。"
+    :title="t.title"
+    :desc="t.desc"
   >
     <div ref="root" class="upa" :data-step="step" :data-autoplay="playState">
-      <ol class="upa-steps" aria-label="步骤">
-        <li v-for="(s, i) in STEPS" :key="i">
+      <ol class="upa-steps" :aria-label="t.stepsLabel">
+        <li v-for="(s, i) in t.steps" :key="i">
           <button
             type="button"
             class="upa-step"
@@ -128,32 +206,32 @@ const playState = computed(() => (!autoplay.value ? 'off' : inView.value ? 'play
       </ol>
 
       <div class="upa-row">
-        <div class="upa-row__label">文件（对象流）</div>
-        <ol class="upa-file" :aria-label="`文件中的对象：${current.file.map(c => c.name + (c.tag ? `（${c.tag}）` : '')).join('、')}`">
+        <div class="upa-row__label">{{ t.fileRow }}</div>
+        <ol class="upa-file" :aria-label="t.fileLabel(current.file.map(c => ({ name: c.name, tag: c.tag && t.tags[c.tag] })))">
           <li
             v-for="(chip, i) in current.file"
             :key="`${step}-${i}`"
             class="upa-chip"
-            :class="{ 'is-header': chip.name === 'Header', 'is-old': chip.tag === '被替代', 'is-new': chip.tag === '追加' }"
+            :class="{ 'is-header': chip.name === 'Header', 'is-old': chip.tag === 'replaced', 'is-new': chip.tag === 'appended' }"
           >
             <span class="upa-chip__name">{{ chip.name }}</span>
             <code v-if="chip.index !== undefined" class="uf-code">pageIndex {{ chip.index }}</code>
-            <span v-if="chip.tag" class="upa-chip__tag">{{ chip.tag }}</span>
+            <span v-if="chip.tag" class="upa-chip__tag">{{ t.tags[chip.tag] }}</span>
           </li>
         </ol>
       </div>
 
       <div class="upa-row">
-        <div class="upa-row__label">读取器显示（按 pageIndex）</div>
+        <div class="upa-row__label">{{ t.viewRow }}</div>
         <div v-if="current.view" class="upa-view">
           <figure v-for="page in current.view" :key="page" class="upa-page">
-            <svg viewBox="0 0 120 80" role="img" :aria-label="`页面 ${page}`">
+            <svg viewBox="0 0 120 80" role="img" :aria-label="t.page(page)">
               <path v-for="(ink, i) in PAGES[page]" :key="i" :d="ink.d" class="upa-ink" :class="ink.cls" />
             </svg>
             <figcaption>{{ page }}</figcaption>
           </figure>
         </div>
-        <div v-else class="upa-view upa-view--pending">读取器从头读到尾，下一步看它显示什么。</div>
+        <div v-else class="upa-view upa-view--pending">{{ t.pending }}</div>
       </div>
 
       <p class="uf-readout upa-readout" aria-live="polite">
@@ -162,10 +240,10 @@ const playState = computed(() => (!autoplay.value ? 'off' : inView.value ? 'play
     </div>
 
     <template #controls>
-      <button type="button" class="uf-btn" :aria-disabled="step === 0" @click="go(step - 1)">上一步</button>
-      <button type="button" class="uf-btn" :aria-disabled="step === STEPS.length - 1" @click="go(step + 1)">下一步</button>
+      <button type="button" class="uf-btn" :aria-disabled="step === 0" @click="go(step - 1)">{{ t.prev }}</button>
+      <button type="button" class="uf-btn" :aria-disabled="step === STEPS.length - 1" @click="go(step + 1)">{{ t.next }}</button>
       <button type="button" class="uf-btn" :aria-pressed="autoplay" @click="autoplay = !autoplay">
-        {{ autoplay ? '停止自动播放' : '自动播放' }}
+        {{ autoplay ? t.stop : t.play }}
       </button>
     </template>
   </UInkFigure>
