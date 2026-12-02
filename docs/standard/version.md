@@ -5,7 +5,7 @@ title: 版本与变更
 `Header.version` 告诉读取器文件遵循哪一版规范。本页说明版本号怎么读、读取器遇到不同版本时怎么做，并列出 1.0 到 1.1 的全部变化。
 
 ::: tip 当前版本
-UInk 1.1 Beta，`Header.version = 11`。Inkeys 与 ICC-CE 完成适配、公开样例互通验证后冻结为正式版。
+UInk 1.1，`Header.version = 11`。
 :::
 
 ## 版本号
@@ -13,7 +13,7 @@ UInk 1.1 Beta，`Header.version = 11`。Inkeys 与 ICC-CE 完成适配、公开�
 | `version` | 名称 | 状态 |
 | --- | --- | --- |
 | `10` | UInk 1.0 Beta | 已被 1.1 取代，提供[单文件存档](/dist-standard/uink-v10/spec.md) |
-| `11` | UInk 1.1 Beta | 当前版本 |
+| `11` | UInk 1.1 | 当前版本 |
 
 ## 规则
 
@@ -24,7 +24,7 @@ UInk 1.1 Beta，`Header.version = 11`。Inkeys 与 ICC-CE 完成适配、公开�
 - **VER-5** 1.1 读取器不保证完全兼容 `version = 10` 的文件，遇到时应尽力读取：按 1.1 的规则解析，跳过不认识或不符合 1.1 的内容，显示其余内容，并可以提示用户“文件来自 UInk 1.0，部分内容可能无法正确显示”。1.0 文件中的坐标同样按 Device 像素理解，不做换算。
 - **VER-6** UInk 不注册 magic 标识。`.uink` 扩展名只用于识别文件，不代替 VER-3 的检查。
 - **VER-7** 完整保存同一个逻辑文件时，不得改变 `Header.guid`、已有 Workspace / Device 的 GUID 与已有页面的 `pageGuid`；“另存为”新的逻辑文件时必须生成新的 `Header.guid`。
-- **VER-8** Beta 期间规范仍可修正。冻结为正式版后，任何不兼容修改都必须使用新的 `version`。
+- **VER-8** UInk 1.1 已冻结为正式版。此后任何不兼容修改都必须使用新的 `version`。
 
 ## 1.0 勘误
 

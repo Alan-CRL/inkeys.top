@@ -63,8 +63,8 @@ UInk 不设认证机构，也不提供自动化测试工具。软件按以下步
 
 1.1 样例由仓库中的生成脚本产生，全部发布在 [`/dist-standard/uink-v11/`](/dist-standard/uink-v11/fixtures.json)。[`fixtures.json`](/dist-standard/uink-v11/fixtures.json) 记录每个样例的用途、覆盖的规则编号、可读的对象内容，以及在各等级下的期望结果；[`SHA256SUMS.txt`](/dist-standard/uink-v11/SHA256SUMS.txt) 用于下载后校验。
 
-::: warning Beta
-样例的文件结构已经过独立解码检查，但各等级的期望结果尚未经过读取器实现的验证。Inkeys 适配 1.1 时会逐一验证；发现期望结果与规范不一致时，以规范正文为准，并请反馈。
+::: tip
+发现样例的期望结果与规范正文不一致时，以规范正文为准，并请反馈。
 :::
 
 | 样例 | 主要等级 | 验证内容 |

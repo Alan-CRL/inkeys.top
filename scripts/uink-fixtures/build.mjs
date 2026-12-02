@@ -1002,7 +1002,7 @@ function main() {
   if (new Set(names).size !== names.length) fail('输出文件名重复')
 
   const manifest = {
-    format: 'UInk 1.1 Beta conformance fixtures',
+    format: 'UInk 1.1 conformance fixtures',
     version: 11,
     generator: 'scripts/uink-fixtures/build.mjs（pnpm fixtures:uink），输入为 scripts/uink-fixtures/cases/*.json；重复运行输出逐字节一致',
     levels: { core: '核心级', basic: '基础级', standard: '标准级', full: '完整级', inkeys: '完整级 + Inkeys 附加级' },

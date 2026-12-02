@@ -265,7 +265,7 @@ export function buildLlmsTxt(pages: SpecPage[]): string {
     '',
     '> UInk 是开放的墨迹文件规范：一个 `.uink` 文件保存一个白板或一份 PPT 的全部页面、笔迹、图形与媒体，供不同的批注与白板软件互相读写。',
     '',
-    '当前版本为 UInk 1.1 Beta（`Header.version = 11`）。实现读取器或写入器时，优先阅读单文件版规范。',
+    '当前版本为 UInk 1.1（`Header.version = 11`）。实现读取器或写入器时，优先阅读单文件版规范。',
     '',
     '## 规范',
     '',
@@ -322,7 +322,7 @@ export const uinkSpecBundlePlugin = (): Plugin => ({
     const spec = bundleSpec(pages, {
       title: 'UInk 1.1 规范（单文件版）',
       notes: [
-        '版本：UInk 1.1 Beta（`Header.version = 11`）。',
+        '版本：UInk 1.1（`Header.version = 11`）。',
         `本文件在网站构建时由 \`docs/standard/\` 的各页面自动拼接生成，内容与网页版一致；如有出入，以网页版为准：${SITE_URL}/standard/`,
         '规范性用词：**必须**、**不得**、**应**、**可以**。',
       ],

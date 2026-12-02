@@ -1,5 +1,5 @@
 {
-  "format": "UInk 1.1 Beta conformance fixtures",
+  "format": "UInk 1.1 conformance fixtures",
   "version": 11,
   "generator": "scripts/uink-fixtures/build.mjs（pnpm fixtures:uink），输入为 scripts/uink-fixtures/cases/*.json；重复运行输出逐字节一致",
   "levels": {

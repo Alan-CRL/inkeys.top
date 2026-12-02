@@ -26,8 +26,18 @@ readingTime: false
 ## 使用 UInk 的软件
 
 <CardGrid>
-<LinkCard title="智绘教Inkeys" href="https://www.inkeys.top/" description="面向多场景的 Windows 屏幕批注工具。" />
-<LinkCard title="ICC-CE" href="https://github.com/InkCanvasForClass/community" description="InkCanvasForClass 社区版，课堂批注与白板软件。" />
+<LinkCard href="https://www.inkeys.top/" description="面向多场景的 Windows 屏幕批注工具。">
+<template #title><span class="text">智绘教Inkeys</span> <Badge type="info" text="UInk 1.1" /></template>
+</LinkCard>
+<LinkCard href="https://github.com/InkCanvasForClass/community" description="InkCanvasForClass 社区版，课堂批注与白板软件。">
+<template #title><span class="text">ICC-CE</span> <Badge type="info" text="UInk 1.1" /></template>
+</LinkCard>
+<LinkCard href="https://github.com/Eason-2012/InkCanvasForPDF" description="面向课堂的 PDF 墨迹书写软件，基于 InkCanvasArtistry 开发。">
+<template #title><span class="text">InkCanvasForPDF</span> <Badge type="info" text="UInk 1.1" /></template>
+</LinkCard>
+<LinkCard href="https://github.com/me13354091017/SCHOOL_TOOLS_PDF" description="面向课堂讲授的 Windows PDF 阅读与批注软件。">
+<template #title><span class="text">SCHOOL_TOOLS_PDF</span> <Badge type="info" text="UInk 1.1" /></template>
+</LinkCard>
 </CardGrid>
 
 ## 开始实现
