@@ -43,7 +43,7 @@ const COPY: Record<Locale, {
     desc: '四個主等級逐級包含：高等級滿足低等級的全部要求。Inkeys 附加級是一個外掛模組，可以疊加在任一主等級上。',
     sep: '：',
     levels: {
-      full: { name: '完整級', en: 'Full', text: '全部能力', keys: 'PDF、音訊與影片、多圖層、多 Device、HDR 色彩、圖形預設' },
+      full: { name: '完整級', en: 'Full', text: '全部能力', keys: 'PDF、音訊與影片、多圖層、多 Device、HDR 顏色、圖形預設' },
       standard: { name: '標準級', en: 'Standard', text: '課堂批註軟體的日常情境', keys: '圖片、viewport、PPT 綁定、圖形物件層、分組復原' },
       basic: { name: '基礎級', en: 'Basic', text: '筆跡和圖形的外觀正確', keys: '透明度、螢光筆、筆尖與端帽、虛線與箭頭、頁面背景' },
       core: { name: '核心級', en: 'Core', text: '多頁的筆跡和基礎圖形都畫在原處', keys: '多頁、Pen 筆跡、七種基礎圖形、fallback 顏色' },

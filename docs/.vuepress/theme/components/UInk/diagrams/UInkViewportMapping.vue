@@ -55,7 +55,7 @@ const COPY: Record<Locale, {
     reset: '复位',
   },
   'zh-TW': {
-    title: 'viewport 對應',
+    title: 'viewport 的座標轉換',
     desc: 'viewport 決定 Device 左上角對著 Canvas 的哪個位置、放大多少倍。拖曳左圖中的取景框，或用下方滑桿調整。',
     canvasSub: 'Canvas 座標，格線間距 40',
     canvasLabel: (x, y, w, h) => `Canvas 上的筆跡與圖形，取景框從 (${x}, ${y}) 開始，寬 ${w}、高 ${h}，表示 Device 目前能看到的範圍。`,
@@ -70,7 +70,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'viewport mapping',
-    desc: 'viewport sets which point on the Canvas the top-left corner of the Device faces, and how much it is magnified. Drag the frame in the left view, or use the sliders below.',
+    desc: 'viewport specifies which point on the Canvas maps to the Device\'s top-left corner and sets the scale of the displayed content. Drag the frame in the left view, or use the sliders below.',
     canvasSub: 'Canvas coordinates, grid spacing 40',
     canvasLabel: (x, y, w, h) => `Strokes and shapes on the Canvas. The frame starts at (${x}, ${y}) and is ${w} wide and ${h} high: the area the Device can currently see.`,
     device: 'Device view',

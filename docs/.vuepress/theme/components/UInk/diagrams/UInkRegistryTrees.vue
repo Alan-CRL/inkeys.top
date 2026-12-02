@@ -90,8 +90,8 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Two registry trees',
-    desc: 'The Workspace tree records scenes (whiteboard, PPT) and the Device tree records display areas. Each Canvas points to one Workspace and one Device, linking the two trees.',
-    label: 'Left, the Workspace tree: the whiteboard inside PPT is a child Workspace of PPT. Right, the Device tree: the inner board window is a child Device of the monitor. In the middle, three Canvases: PPT slides 1 and 2 point to PPT and the monitor; whiteboard page 1 points to the whiteboard inside PPT and the inner board window.',
+    desc: 'The Workspace tree records scenarios (whiteboard, PowerPoint) and the Device tree records display areas. Each Canvas points to one Workspace and one Device, linking the two trees.',
+    label: 'Left, the Workspace tree: the whiteboard inside the PowerPoint presentation is a child Workspace of PowerPoint. Right, the Device tree: the inner board window is a child Device of the monitor. In the middle, three Canvases: PowerPoint slides 1 and 2 point to PowerPoint and the monitor; whiteboard page 1 points to the whiteboard inside the presentation and the inner board window.',
     heads: { workspace: 'Workspaces', canvas: 'Canvases', device: 'Devices' },
     trees: {
       ppt: { name: 'PPT', sub: 'Presentation' },
@@ -101,7 +101,7 @@ const COPY: Record<Locale, {
     },
     canvases: { ppt1: 'Slide 1', ppt2: 'Slide 2', board1: 'Page 1' },
     legendTree: ['A child points to its parent with ', ' / ', '; both trees can be nested.'],
-    legendLink: ['A Canvas points to its scene with ', ' and to its display area with ', '.'],
+    legendLink: ['A Canvas points to its scenario with ', ' and to its display area with ', '.'],
   },
 }
 

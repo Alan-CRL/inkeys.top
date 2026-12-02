@@ -27,7 +27,7 @@ Used for real-time protection while writing: every time the pen is lifted, appen
 - **SAVE-6** Only complete blocks may be appended. An unfinished stroke must not be written, and part of a Map must not be written to be completed later.
 - **SAVE-7** Only the last Canvas in the file may receive further content blocks.
 - **SAVE-8** The `contentId` of a new block continues from the last number in this Canvas; `undoId` must not be smaller than that of the previous block. When appending a Clear, use a new, larger `undoId`.
-- **SAVE-9** Erase Ink, Shape, Media and Clear can all be appended this way. A normal block eraser that cuts existing strokes cannot (INK-16): it is either appended as a whole new page version or saved with a full save.
+- **SAVE-9** Erase Ink, Shape, Media and Clear can all be appended this way. An ordinary eraser that cuts existing strokes cannot be saved this way (INK-16). To save the result, append a new version of the entire page or perform a full save.
 
 ## Page append
 
@@ -40,7 +40,7 @@ Used for multi-page files such as whiteboards and PowerPoint: after a page chang
 - **SAVE-11** When a page has several Canvases on several Devices or several layers, each Canvas is replaced separately; only the changed ones need to be appended.
 - **SAVE-12** The `contentId` and `undoId` of the new Canvas version both start from `0`.
 - **SAVE-13** A new page is appended the same way: a Canvas with a new `pageGuid`. Once it is the last Canvas, content blocks can continue to be appended according to SAVE-7.
-- **SAVE-14** Changes to page metadata and `viewport`, and page reordering, can all be expressed by appending new versions. After reordering, `pageIndex` may temporarily contain duplicates or gaps: a reader sorts by `pageIndex`, sorts equal values by the position where they last appear, and then renumbers for the current display.
+- **SAVE-14** Changes to page metadata and `viewport`, and page reordering, can all be expressed by appending new versions. After reordering, `pageIndex` may temporarily contain duplicates or gaps: a reader sorts pages by `pageIndex`, breaks ties by the position of each page's last occurrence in the object stream, and then renumbers the pages for the current display.
 - **SAVE-15** Replaced old versions remain in the file and take up space. A writer should [compact](#compacting) the file at a suitable time.
 
 ### Compacting
@@ -74,11 +74,11 @@ When reading (FILE-16, FILE-17):
 3. An object in the middle, or bytes between objects, cannot be decoded: keep the objects before it, stop reading, and do not try to find the next object.
 4. A block that decodes completely but has invalid fields: skip it according to that block's rules and continue reading.
 
-Recovery reading does not modify the source file automatically. Before appending again:
+Reading a file during crash recovery does not automatically modify the source file. Before appending again:
 
 - **SAVE-22** Determine the safe append position: the start of the incomplete last block; or the start of the decoding failure in the middle; or the start of the first of the consecutive invalid blocks at the end.
 - **SAVE-23** Truncate the file to the safe append position, then check the last valid Canvas: if it has no content, new content starts from `contentId = 0` and `undoId = 0`; if it has content, continue its numbering.
-- **SAVE-24** If invalid blocks are located before valid blocks (corruption in the middle of the file), a full save is required; do not truncate in the middle and then append directly.
+- **SAVE-24** If invalid blocks are located before valid blocks (corruption in the middle of the file), a full save is required; the writer must not truncate the file at the point of corruption and then append directly.
 
 ## Recommended practice
 

@@ -10,7 +10,7 @@ title: 實作一致性與範例
 | --- | --- |
 | **必須** | 不滿足就不符合該規則所屬的等級 |
 | **不得** | 禁止的行為，約束力與「必須」相同 |
-| **應** | 建議做法；不照做時，要保證不會造成內容錯位、無聲遺失或安全風險 |
+| **應** | 建議做法；不照做時，要保證不會造成內容錯位、未經提示的內容遺失或安全風險 |
 | **可以** | 選用，不影響互通 |
 
 欄位表中的「要求」欄：
@@ -64,7 +64,7 @@ UInk 不設認證機構，也不提供自動化測試工具。軟體按以下步
 1.1 範例由儲存庫中的產生指令碼產生，全部發布在 [`/dist-standard/uink-v11/`](/dist-standard/uink-v11/fixtures.json)。[`fixtures.json`](/dist-standard/uink-v11/fixtures.json) 記錄每個範例的用途、涵蓋的規則編號、可讀的物件內容，以及在各等級下的預期結果；[`SHA256SUMS.txt`](/dist-standard/uink-v11/SHA256SUMS.txt) 用於下載後驗證。
 
 ::: tip
-發現範例的預期結果與規範正文不一致時，以規範正文為準，並請回饋。
+發現範例的預期結果與規範正文不一致時，以規範正文為準，並請回報這項差異。
 :::
 
 | 範例 | 主要等級 | 驗證內容 |
@@ -73,11 +73,11 @@ UInk 不設認證機構，也不提供自動化測試工具。軟體按以下步
 | `core-page-append.uink` | 核心 | 同一頁追加新版本，以最後出現的為準；`pageIndex` 暫時重複 |
 | `basic-appearance.uink` | 基礎 | 透明度、螢光筆矩形筆尖、端帽、虛線、箭頭、圓角、點陣背景 |
 | `standard-ppt.uink` | 標準 | PPT Workspace、`slideId` 綁定、頁碼綁定、保留頁、結束頁 |
-| `standard-media.uink` + `.extra` | 標準 | 圖片的 `fit` 與 `crop`、Media 受 `viewport` 對應 |
+| `standard-media.uink` + `.extra` | 標準 | 圖片的 `fit` 與 `crop`、Media 依 `viewport` 進行座標轉換 |
 | `standard-shape-object.uink` | 標準 | 圖形物件層：首個部件與後續部件、共用 `undoId` |
 | `full-layers-devices.uink` | 完整 | 多圖層、多 Device、巢狀 Workspace |
 | `full-hdr-advanced.uink` | 完整 | HDR 顏色、Advanced Highlighter、`renderOnlyWhenLatest` |
-| `full-shape-preset.uink` | 完整 | 註冊預設的 `construction`；不認識的預設退回物件層 |
+| `full-shape-preset.uink` | 完整 | 已登錄預設的 `construction`；不認識的預設退回物件層 |
 | `inkeys-erase-clear.uink` | Inkeys | Erase Ink、橡皮擦筆尖、Clear 區間 |
 | `compat-v10.uink` | 核心 | 1.1 讀取器盡力讀取 version 10 檔案 |
 | `fallback-unknown.uink` | 核心 | 不認識的區塊、鍵與列舉值的回退 |

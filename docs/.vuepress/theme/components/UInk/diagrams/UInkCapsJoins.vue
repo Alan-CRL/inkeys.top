@@ -63,7 +63,7 @@ const COPY: Record<Locale, {
     capHead: '端帽',
     joinHead: '轉角（只用於 Shape 描邊）',
     caps: { Round: '端點處加半圓', Square: '向外延伸半個寬度', Butt: '在端點處截止' },
-    joins: { Round: '圓角', Miter: '尖角', Bevel: '斜切角' },
+    joins: { Round: '圓角', Miter: '尖角', Bevel: '斜角' },
     capAria: (value, name, text) => `端帽 ${value} ${name}：${text}`,
     joinAria: (value, name, text) => `轉角 ${value} ${name}：${text}`,
   },

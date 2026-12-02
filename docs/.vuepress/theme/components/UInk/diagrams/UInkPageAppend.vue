@@ -113,7 +113,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Page append',
-    desc: 'A changed page is appended in full to the end of the file. Readers use the last version they meet, and compacting makes the file tight again.',
+    desc: 'A changed page is appended in full to the end of the file. Readers use the last version they meet, and compacting restores the file to its compact form.',
     stepsLabel: 'Steps',
     steps: [
       { title: 'Write three pages', text: 'After a full save, the file holds P1, P2 and P3 in order, each a Canvas followed by its content blocks.' },

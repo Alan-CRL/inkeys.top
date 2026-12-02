@@ -21,7 +21,7 @@ title: Color Map
 
 | 值 | 分量 |
 | --- | --- |
-| `srgb` | 使用 sRGB 轉換函數，三個分量都在 `0`–`1` 之間 |
+| `srgb` | 使用 sRGB 傳遞函數，三個分量都在 `0`–`1` 之間 |
 | `scrgb` | 線性分量，可以大於 `1` 表示 HDR 高亮，必須是有限數 |
 
 <!-- visual: color-fallback — 同一个 HDR 黄色在 HDR 屏幕上的显示与 SDR 回退色并排 -->

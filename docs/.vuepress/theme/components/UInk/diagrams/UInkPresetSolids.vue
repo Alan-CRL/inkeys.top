@@ -65,7 +65,7 @@ const COPY: Record<Locale, {
   },
   'zh-TW': {
     title: '立體預設',
-    desc: '底面按斜投影畫成平行四邊形或橢圓，再沿垂直方向拉出高度；兩側的面都背對讀者的邊會被遮擋，畫成虛線（PRESET-17、PRESET-18）。',
+    desc: '底面按斜二測投影畫成平行四邊形或橢圓，再沿垂直方向拉出高度；兩側的面都背對讀者的邊會被遮擋，畫成虛線（PRESET-17、PRESET-18）。',
     names: { cuboid: '長方體', cylinder: '圓柱', cone: '圓錐', prism: '角柱', pyramid: '角錐' },
     label: (name, id, parts, hidden, rotation, mirrored) => `${name}（${id}）：${parts} 個部件，其中 ${hidden} 個被遮擋，畫成虛線。baseRotation ${rotation} 弧度，mirrored ${mirrored}。`,
     parts: '部件',
@@ -82,7 +82,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Solid presets',
-    desc: 'The base is drawn in oblique projection as a parallelogram or an ellipse, then extruded vertically. Edges whose two adjacent faces both face away from the viewer are hidden and drawn dashed (PRESET-17, PRESET-18).',
+    desc: 'The base is drawn in oblique (cabinet) projection as a parallelogram or an ellipse, then extruded vertically. Edges whose two adjacent faces both face away from the viewer are hidden and drawn dashed (PRESET-17, PRESET-18).',
     names: { cuboid: 'Cuboid', cylinder: 'Cylinder', cone: 'Cone', prism: 'Prism', pyramid: 'Pyramid' },
     label: (name, id, parts, hidden, rotation, mirrored) => `${name} (${id}): ${parts} parts, ${hidden} of them hidden and drawn dashed. baseRotation ${rotation} rad, mirrored ${mirrored}.`,
     parts: 'Parts',

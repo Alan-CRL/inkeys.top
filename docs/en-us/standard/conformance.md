@@ -67,12 +67,12 @@ The 1.1 samples are produced by the generator script in the repository and are a
 If you find that a sample's expected result disagrees with the specification text, the specification text wins; please report it.
 :::
 
-| Sample | Main level | What it verifies |
+| Sample | Primary level | What it verifies |
 | --- | --- | --- |
 | `core-pages.uink` | Core | Multiple pages, varying Pen width, the seven basic Shapes, implicit singletons |
 | `core-page-append.uink` | Core | A new version of the same page is appended and the last one to appear wins; `pageIndex` temporarily duplicated |
 | `basic-appearance.uink` | Basic | Opacity, highlighter rectangle nib, caps, dashed lines, arrows, rounded corners, dot background |
-| `standard-ppt.uink` | Standard | PowerPoint Workspace, `slideId` binding, page number binding, retained pages, end page |
+| `standard-ppt.uink` | Standard | PowerPoint Workspace, `slideId` binding, binding by `pageIndex`, retained pages, end page |
 | `standard-media.uink` + `.extra` | Standard | Image `fit` and `crop`, Media mapped by `viewport` |
 | `standard-shape-object.uink` | Standard | Shape object layer: first part and subsequent parts, shared `undoId` |
 | `full-layers-devices.uink` | Full | Multiple layers, multiple Devices, nested Workspaces |
@@ -84,6 +84,6 @@ If you find that a sample's expected result disagrees with the specification tex
 | `truncated-tail.uink` | Core | Recovery when the last object is incomplete |
 | `corrupt-middle.uink` | Core | When an object in the middle is corrupt, keep the content before it and stop reading |
 | `future-minor.uink` | Core | A file with `version = 12`: skip unknown blocks and keys, read on a best-effort basis |
-| `core-shape-curves.uink` | Core | Curves and free shapes: the two branches of a hyperbola written as two Polylines grouped into an object, a heart written as a Polygon |
+| `core-shape-curves.uink` | Core | Curves and free-form shapes: the two branches of a hyperbola written as two Polylines grouped into an object, a heart written as a Polygon |
 
 The 1.0 samples are kept in [`/dist-standard/uink-v10/`](/dist-standard/uink-v10/fixtures.json) and are no longer updated.

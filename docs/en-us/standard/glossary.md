@@ -55,7 +55,7 @@ This page defines the terms used throughout the UInk documentation. The first ti
 | **Level** | A conformance level of an implementation: Core, Basic, Standard, Full, plus the Inkeys extension that can be added on top. See [Levels and Certification](levels). |
 | **Reader** | Software or a module that opens `.uink` and displays its content. |
 | **Writer** | Software or a module that creates or saves `.uink`. |
-| **Fallback** | The way of display a reader uses instead when it does not support a capability. |
+| **Fallback** | How a reader displays content when it does not support a feature. |
 | **Compatible export** | A writer produces a file using only the capabilities of the target level, baking or discarding higher-level content when necessary. |
 | **Private value** | Enum values `128` and above, defined by each app itself and interoperable only between apps that agreed in advance. |
 | **Rule ID** | The stable ID of a normative rule, for example `INK-3`. Checklists and samples refer to rules by ID. |

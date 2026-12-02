@@ -49,7 +49,7 @@ When a registry is missing, the reader creates an [implicit singleton](../glossa
 - **FILE-7** A page is identified by the Canvas's `pageGuid` and ordered by `pageIndex` within its Workspace; a Canvas's position in the object stream does not determine the page order.
 - **FILE-8** When the same [Canvas unique key](../glossary#pages-and-canvases) appears more than once in a file, the later Canvas, together with all its content blocks, replaces the earlier one as a whole ([page append](../incremental#page-append)). The replaced Canvas and its content are no longer displayed and do not take part in numbering.
 - **FILE-9** A Core reader lists pages as follows: in Workspace registration order, list the pages of each Workspace by `pageIndex`; for each page, take the Canvas on the first registered Device (with implicit singletons there is only one); when that Device has no Canvas for the page, take the first Device in registration order that has a Canvas for the page; stack multiple layers of the same page by `layerIndex` from low to high.
-- **FILE-10** The display viewport of a page on a Device always fills that Device; `viewport` determines which region of the Canvas the viewport faces (see [Canvas Block](../blocks/canvas#viewport)).
+- **FILE-10** The display viewport of a page on a Device always fills that Device; `viewport` determines which region of the Canvas is visible on the Device (see [Canvas Block](../blocks/canvas#viewport)).
 
 ### Compositing order (Full)
 
@@ -82,7 +82,7 @@ Images, PDFs and other resources referenced by Media are stored in the ZIP `file
 First determine how far the file can be read:
 
 - **FILE-16** When the file ends in the middle of the last object, discard that incomplete object and keep all complete objects before it.
-- **FILE-17** When an object other than the last one fails to decode, or undecodable bytes appear between objects, keep the complete objects before the failure point and stop reading the remaining bytes; do not search byte by byte for the start of the next object.
+- **FILE-17** When an object other than the last one fails to decode, or undecodable bytes appear between objects, keep the complete objects before the failure point and stop reading the remaining bytes; the reader must not search byte by byte for the start of the next object.
 - **FILE-18** Unknown Type ID: skip this complete object and continue reading (TYPE-9).
 - **FILE-19** A known block that decodes completely but has invalid fields: skip it or fall back according to the rules of that block's page, and continue reading.
 

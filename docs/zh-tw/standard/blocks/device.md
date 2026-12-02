@@ -15,7 +15,7 @@ title: Device 結構
 ## 單位
 
 - **DEV-1** Device 的位置與尺寸使用像素：Display 使用系統虛擬桌面的像素座標，Window 使用父 Device 的像素座標。Canvas 的座標與筆跡寬度使用所屬 Device 的像素（INK-6）。
-- **DEV-2** 檔案不記錄 DPI 縮放。同一個檔案在 DPI 不同的螢幕上開啟時，筆跡相對螢幕的實際大小可能不同；需要保持視覺大小的軟體可以調整 Canvas 的 `viewport.scale`。
+- **DEV-2** 檔案不記錄 DPI 縮放。同一個檔案在 DPI 不同的螢幕上開啟時，筆跡相對螢幕的實體尺寸可能不同；需要保持視覺大小的軟體可以調整 Canvas 的 `viewport.scale`。
 - **DEV-3** Device 只描述顯示區域本身，不描述它正在看 Canvas 的哪一部分；那是 Canvas `viewport` 的職責。Device 的 `x` / `y` 不得當作 `viewport` 使用。
 
 ## 公用欄位

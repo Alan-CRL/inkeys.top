@@ -54,14 +54,14 @@ title: Header Extension Block
 ### Registries and implicit singletons
 
 - **HEXT-2** `guid` values in `devices` and in `workspaces` must not repeat within their own registry.
-- **HEXT-3** When the Header Extension is missing, or a registry is missing or empty, readers create an implicit singleton for it: the implicit Device is the entire display area of the current render target; the implicit Workspace is a screen annotation with `workspaceType = 0`.
+- **HEXT-3** Readers create an implicit singleton for each missing or empty registry; when the whole Header Extension is missing, they create one for each of the two registries. The implicit Device is the entire display area of the current render target; the implicit Workspace is a screen annotation with `workspaceType = 0`.
 - **HEXT-4** An implicit singleton has no GUID, and Canvas omits the corresponding `deviceGuid` or `workspaceGuid`. Readers must not generate a UUID for it and write it back to the file.
 - **HEXT-5** Once a registry contains explicit entries, Canvas must write the corresponding GUID, and the GUID must be found in the registry. Explicit entries and the implicit singleton must not be mixed within one registry; one registry being explicit and the other implicit is allowed.
 - **HEXT-6** When an implicit singleton is used, the corresponding `deviceNum` or `workspaceNum` in the Header is `1`.
 
 ### Scenario recognition
 
-- **HEXT-7** A whiteboard is represented only by `workspaceType = 1`, and PPT only by `workspaceType = 2`; no additional private marker is needed. PPT bound by page number still uses `workspaceType = 2`; the binding method is written in the Canvas `binding`.
+- **HEXT-7** A whiteboard is represented only by `workspaceType = 1`, and PPT only by `workspaceType = 2`; no additional private marker is needed. PPT bound by `pageIndex` still uses `workspaceType = 2`; the binding method is written in the Canvas `binding`.
 - **HEXT-8** For a PPT Workspace, it is recommended to write a stable identifier into the presentation (for example `Presentation.Tags`) and store the same value in `hostId`, to confirm that the opened presentation is the same one.
 - **HEXT-9** Each explicit Workspace should have at least one Canvas; a Canvas with no content represents a created blank first page.
 - **HEXT-10** `currentPageIndex` is interpreted against the page order the reader has arranged (including renumbering after page append, SAVE-14). It sits at the start of the file and is updated only on a full save, so during page append it may lag behind. When it is missing or points to a page that does not exist, readers show page 0 and report a warning.
@@ -74,7 +74,7 @@ title: Header Extension Block
 ### Error tolerance
 
 - **HEXT-13** When a registry contains duplicate UUIDs, corrupt entries or parent-reference cycles, readers report a warning and repair them only for the current load (FILE-22); they must not write the repairs back to the source file.
-- **HEXT-14** When readers encounter an unknown `workspaceType`, they load it as an ordinary whiteboard, keep the Canvas and content, and do not perform host binding (FILE-20).
+- **HEXT-14** If a Workspace has an unknown `workspaceType`, readers load the Workspace as an ordinary whiteboard, keep the Canvas and content, and do not perform host binding (FILE-20).
 
 ## Example
 

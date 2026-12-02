@@ -92,7 +92,7 @@ const COPY: Record<Locale, {
     srcName: '資源',
     pixels: `${SRC.width} × ${SRC.height} 像素`,
     boxName: 'Media 的框',
-    label: (name, crop, effect) => `${SRC.width} × ${SRC.height} 的橫圖按 fit ${name}${crop ? '、先裁切' : ''} 放進 ${BOX.width} × ${BOX.height} 的直框：${effect}。`,
+    label: (name, crop, effect) => `${SRC.width} × ${SRC.height} 的橫圖按 fit ${name}${crop ? '、先裁剪' : ''} 放進 ${BOX.width} × ${BOX.height} 的直框：${effect}。`,
     period: '。',
     cropSet: '：只取虛線框內的部分',
     cropUnset: '未設定，使用整張圖片',

@@ -8,9 +8,9 @@ title: Ink Block
 **An Ink is one complete stroke**: the series of points from pen-down to pen-up, each with a width. Pen, highlighter and eraser are all represented as Ink, distinguished by `inkType`.
 
 ::: tip Levels
-- **Core**: Pen point coordinates, per-point widths and the `fallback` color; may ignore opacity and draw all ends as round caps.
+- **Core**: Pen point coordinates, per-point widths and the `fallback` color; may ignore opacity; all ends are drawn as round caps.
 - **Basic**: block-level `opacity`, Highlighter, the nib description `nib`, the cap `cap`.
-- **Full**: point-level styles of Advanced Highlighter, `texture`, `renderOnlyWhenLatest`.
+- **Full**: per-point styles of Advanced Highlighter, `texture`, `renderOnlyWhenLatest`.
 - **Inkeys extension**: Erase Ink and eraser nib shapes.
 :::
 
@@ -57,8 +57,8 @@ The "Level" column states from which level a reader must understand the field. F
 | `x` | float32 | Required | Core | Absolute coordinate for the first point; displacement from the previous point afterwards |
 | `y` | float32 | Required | Core | Same as above |
 | `width` | float32 | Required | Core | Stroke width at this point; must be greater than `0` |
-| `color` | Color Map | Conditional | Full | Point-level color of Advanced Highlighter; appears paired with `opacity` |
-| `opacity` | float32 | Conditional | Full | Point-level opacity of Advanced Highlighter; appears paired with `color` |
+| `color` | Color Map | Conditional | Full | Per-point color of Advanced Highlighter; appears paired with `opacity` |
+| `opacity` | float32 | Conditional | Full | Per-point opacity of Advanced Highlighter; appears paired with `color` |
 
 <!-- visual: ink-points — 一条笔迹的点：首点绝对坐标、后续点的相对位移箭头、每点宽度画成圆 -->
 <UInkInkPoints />
@@ -84,9 +84,9 @@ The "Level" column states from which level a reader must understand the field. F
 - **INK-9** Pen is drawn with the block-level `color` and `opacity`. Core readers may ignore `opacity` and draw it opaque.
 - **INK-10** Highlighter must first generate the complete coverage area of the whole stroke, then composite it onto the canvas as a single unit with alpha source-over; it must not be composited segment by segment, so that overlaps do not darken.
 - **INK-11** Erase belongs to the Inkeys extension. **Readers that do not implement the Inkeys extension must skip Ink with `inkType = 0` and must not draw it as an ordinary pen.** Readers that implement this level apply Erase, in object stream order, to the Ink and Shape before it in the same Canvas; Erase does not affect Media. The exact erase effect (clipping, transparency) is up to the app.
-- **INK-12** The point-level `color` and `opacity` of Advanced Highlighter must appear in pairs, forming style anchors. Before the first anchor, the first anchor's style is used; after the last anchor, the last anchor's style is used; between anchors the style transitions smoothly (the interpolation method is up to the app). With no anchors at all, the block-level style is used. Compositing is the same as INK-10.
+- **INK-12** The per-point `color` and `opacity` of Advanced Highlighter must appear in pairs, forming style anchors. Before the first anchor, the first anchor's style is used; after the last anchor, the last anchor's style is used; between anchors the style transitions smoothly (the interpolation method is up to the app). With no anchors at all, the block-level style is used. Compositing is the same as INK-10.
 - **INK-13** When readers encounter an unknown or unsupported `inkType` (other than `0`), they must keep the geometry and draw it as Pen.
-- **INK-14** When readers encounter an unknown `texture`, they must draw it as `0` and must not discard the whole Ink.
+- **INK-14** If the `texture` value is unknown, readers must draw the Ink using texture `0` and must not discard it.
 
 <!-- visual: ink-highlighter-composite — 荧光笔整条合成与逐段合成的对比：后者在折返处出现深色重叠 -->
 <UInkHighlighterComposite />
@@ -189,7 +189,7 @@ All of the following are readable pseudo-JSON of MessagePack Maps.
 | Block-level `opacity` (Core) | Drawn opaque |
 | Highlighter (Core) | Drawn as Pen; the meaning of width is unchanged |
 | `nib`, `cap` (Core) | Circle nib, round cap; `width` treated as the diameter |
-| Advanced Highlighter point-level styles (Basic, Standard) | Drawn as Highlighter with the block-level style |
+| Advanced Highlighter per-point styles (Basic, Standard) | Drawn as Highlighter with the block-level style |
 | `texture` (below Full) | Drawn with the default texture |
 | `renderOnlyWhenLatest` (below Full) | Marker ignored; everything shown |
 | Erase Ink (Inkeys extension not implemented) | Skipped, not shown (INK-11) |

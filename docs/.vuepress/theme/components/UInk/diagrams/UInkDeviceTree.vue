@@ -76,7 +76,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Device position and size',
-    desc: 'For a monitor (Display), x / y are pixel coordinates on the system virtual desktop; the second monitor sits right next to the first, at origin x = 3840. For a window (Window), x / y are relative to its parent Device. Drawn to scale.',
+    desc: 'For a monitor (Display), x / y are pixel coordinates on the system virtual desktop; the second monitor is immediately to the right of the first, with its origin at x = 3840. For a window (Window), x / y are relative to its parent Device. Drawn to scale.',
     svgAria: 'Two monitors side by side: Monitor 1 at origin (0, 0), 3840 × 2160; Monitor 2 at origin (3840, 0), 1920 × 1080. On Monitor 1 there is a board-within-a-board window at (120, 80) relative to Monitor 1, sized 1280 × 720.',
     names: { d1: 'Monitor 1', d2: 'Monitor 2', w1: 'Board within a board' },
     windowLabel: 'Window',

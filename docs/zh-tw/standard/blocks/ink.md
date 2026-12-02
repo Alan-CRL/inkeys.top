@@ -17,7 +17,7 @@ title: Ink 區塊
 ## 何時使用
 
 - 使用者用筆、螢光筆寫下的每一筆。
-- Inkeys 附加級的橡皮擦擦過的軌跡（Erase Ink）。
+- Inkeys 附加級中使用橡皮擦時的移動軌跡（Erase Ink）。
 - 直線、矩形等可編輯圖形用 [Shape](shape)，不用 Ink。
 
 ## 欄位
@@ -69,7 +69,7 @@ title: Ink 區塊
 
 - **INK-1** Ink 的 `type` 固定為 `3`。筆的種類只由 `inkType` 決定。
 - **INK-2** `contentId` 在同一個 Canvas 內由 Ink、Shape、Media、Clear 共用：按物件串流順序從 `0` 開始連續遞增。它只在目前的檔案版本內有效，完整儲存後會重新編號，不能當作穩定的物件身分。
-- **INK-3** `undoId` 從 `0` 開始，只增不減。物件串流中 `undoId` 相同且連續的內容區塊是一個復原組，一次復原會把它們一起復原。
+- **INK-3** `undoId` 從 `0` 開始，只增不減。物件串流中 `undoId` 相同且連續的內容區塊是一個復原組，一次復原會將同組內容一併撤銷。
 
 ### 幾何
 
@@ -120,7 +120,7 @@ title: Ink 區塊
 
 ## 範例
 
-以下均為 MessagePack Map 的可讀虛擬 JSON。
+以下均以便於閱讀的類 JSON 格式呈現 MessagePack Map。
 
 ::: tabs
 

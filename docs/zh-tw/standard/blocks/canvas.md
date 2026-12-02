@@ -70,7 +70,7 @@ title: Canvas 區塊
 | `pageState` | `0` Active（預設） | 一般頁面 |
 | | `1` Retained | 保留頁：內容仍會儲存，但不在正常頁序中顯示。例如 PPT 中對應投影片已被刪除的批註 |
 | `pageKind` | `0` Normal（預設） | 一般頁面 |
-| | `1` EndScreen | PPT 放映結束後的黑畫面頁，可以沒有 `slideId` |
+| | `1` EndScreen | PPT 放映結束後顯示黑色畫面的頁面，可以沒有 `slideId` |
 | `binding` | `0` SlideId（預設） | 按 `slideId` 綁定投影片 |
 | | `1` PageIndex | 按順序綁定：第 `pageIndex` 頁對應第 `pageIndex + 1` 張投影片 |
 
@@ -107,7 +107,7 @@ canvasY = deviceY / viewport.scale + viewport.y
 ```
 
 - **CANVAS-16** `viewport` 缺失時為 `{ x: 0, y: 0, scale: 1 }`。
-- **CANVAS-17** 內容區塊（Ink、Shape、Media）都按同一個 `viewport` 對應；筆跡寬度、描邊寬度同樣乘以 `scale`。
+- **CANVAS-17** 內容區塊（Ink、Shape、Media）都依同一個 `viewport` 進行座標轉換；筆跡寬度、描邊寬度同樣乘以 `scale`。
 - **CANVAS-18** Device 目前能看到的 Canvas 範圍寬 `Device.width / scale`、高 `Device.height / scale`。Device 尺寸變化時保持左上角不變，向右下擴大或縮小可見範圍。
 - **CANVAS-19** `viewport.x` / `y` 是 Canvas 座標，與 Device 自身的 `x` / `y` 沒有關係（DEV-3）。
 - **CANVAS-20** UInk 不註冊檢視區旋轉、錯切或非等比縮放。

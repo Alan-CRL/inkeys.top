@@ -63,7 +63,7 @@ Reading:
 - [ ] Skip unknown blocks and keys; when the end is incomplete, discard only the last object; when the middle is corrupt, stop reading. (TYPE-8, TYPE-9, FILE-16, FILE-17)
 - [ ] List all pages by `pageIndex`, including blank pages; when the same Canvas unique key appears more than once, the last one wins. (FILE-7, FILE-8, FILE-9, SAVE-14)
 - [ ] Draw Pen strokes from point coordinates and per-point widths, using the `fallback` color; draw unknown `inkType` values as Pen. (INK-4, INK-5, INK-7, INK-13, NIB-1, COLOR-2)
-- [ ] Draw the stroke and solid fill of the seven basic Shapes (including rotation); draw curves and free shapes by connecting the sampled points, without smoothing. (SHAPE-1–SHAPE-4, SHAPE-19–SHAPE-22, SHAPE-24)
+- [ ] Draw the stroke and solid fill of the seven basic Shapes (including rotation); draw curves and free-form shapes by connecting the sampled points, without smoothing. (SHAPE-1–SHAPE-4, SHAPE-19–SHAPE-22, SHAPE-24)
 - [ ] Skip Erase Ink; handle Clear according to the fallback rule. (INK-11, CLEAR-7)
 - [ ] Do not write fallback results back to the source file; by default, save files containing unsupported content with Save As. (COMPAT-1–COMPAT-3, TYPE-12)
 
@@ -91,7 +91,7 @@ Writing:
 
 Reading:
 
-- [ ] Recognize Workspace types; bind PowerPoint pages by `slideId` or by page number, and keep pages whose binding fails as unbound pages; keep retained pages out of the normal page order. (HEXT-7, HEXT-10, HEXT-14, CANVAS-11–CANVAS-15)
+- [ ] Recognize Workspace types; bind PowerPoint pages by `slideId` or `pageIndex`, and keep pages whose binding fails as unbound pages; keep retained pages out of the normal page order. (HEXT-7, HEXT-10, HEXT-14, CANVAS-11–CANVAS-15)
 - [ ] Apply `viewport`; strokes, shapes and Media are mapped by `viewport` alike. (CANVAS-16–CANVAS-22)
 - [ ] Display image Media, supporting `transform`, `opacity`, `fit` and `crop`; read the resource package safely; keep the layout when resources are missing. (MEDIA-1–MEDIA-7, MEDIA-12, MEDIA-13, EXTRA-1–EXTRA-11)
 - [ ] Treat the parts of a shape object layer as one object; fall back to independent Shapes when the object layer is incomplete. (SHAPE-11–SHAPE-14)

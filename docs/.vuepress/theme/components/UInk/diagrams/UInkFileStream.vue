@@ -59,7 +59,7 @@ const COPY: Record<Locale, {
     title: '物件串流',
     desc: '物件一個接一個排列，沒有外層陣列；內容區塊屬於它前面最近的 Canvas。',
     listLabel: '一個 .uink 檔案的物件串流：Header（Type 0）、Header Extension（Type 1，選用），接著是 Canvas（Type 2）與它後面的內容區塊 Ink、Shape、Media、Clear（Type 3 至 6），每個 Canvas 的作用域到下一個 Canvas 為止，最後是檔案結尾。',
-    headerSub: '識別與版本',
+    headerSub: '身分與版本',
     extSub: '螢幕、場景 · 選用',
     page: n => `第 ${n} 頁`,
     scopeLabel: page => `${page}的作用域：到下一個 Canvas 為止`,

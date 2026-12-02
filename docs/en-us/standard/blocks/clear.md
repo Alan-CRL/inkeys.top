@@ -48,7 +48,7 @@ A Clear has no range, geometry or type filter: it always clears all visible cont
 - **CLEAR-8** Writers must not simulate Clear with a new Canvas, a new layer, a full-screen Erase Ink or private fields.
 - **CLEAR-9** The specification does not limit the number of Clears in a Canvas. Inkeys keeps at most one Clear per page and supports undoing only to the previous interval; earlier content is discarded on save.
 - **CLEAR-10** A complete Clear may be appended to the last Canvas (SAVE-8); when undoing or redoing a Clear, modifying an earlier interval, or compacting the Clear history, append a new version of the whole page or perform a full save.
-- **CLEAR-11** Writers should avoid writing consecutive Clears that have no effect (a Clear on an empty Canvas, a Clear immediately following another Clear); readers handle them as usual when encountered, and the result is empty.
+- **CLEAR-11** Writers should avoid writing Clears that have no effect (a Clear on an empty Canvas, a Clear immediately following another Clear); readers handle them as usual when encountered, and the result is empty.
 
 ### Error tolerance
 

@@ -77,7 +77,7 @@ Ink caps apply to circle nibs only; the two ends of a rectangle nib stroke are a
 
 ## Inkeys values
 
-| Pen | `shape` | `aspect` | `orientation` | Cap |
+| Tool | `shape` | `aspect` | `orientation` | Cap |
 | --- | --- | --- | --- | --- |
 | Pen | Circle | — | — | Round |
 | Highlighter | Rectangle | `0.125` (1:8) | Fixed | — (nib edges) |

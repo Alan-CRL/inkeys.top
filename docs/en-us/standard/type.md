@@ -6,7 +6,7 @@ The main file consists of MessagePack objects one after another; each top-level 
 
 ## Type ID
 
-| Type ID (uint16) | Block | MessagePack type | Readers must support it from level |
+| Type ID (uint16) | Block | MessagePack type | Minimum level requiring reader support |
 | --- | --- | --- | --- |
 | `0` | [Header](blocks/header) | Array | Core |
 | `1` | [Header Extension](blocks/headerextension) | Map | Core |
@@ -28,7 +28,7 @@ The `type` of an Ink block is always `3`; the kind of pen (erase, normal pen, hi
 
 - **TYPE-1** A writer must use the exact MessagePack type and bit width declared in the field table. For example, `uint16` must not be written as a positive fixint, and `float32` must not be written as float64.
 - **TYPE-2** The Header must also follow its fixed array layout; see [Header Block](blocks/header).
-- **TYPE-3** When saving again, values accepted tolerantly during reading must be normalized to the type declared in the field table.
+- **TYPE-3** When saving again, numeric values accepted tolerantly during reading must be normalized to the type declared in the field table.
 - **TYPE-4** App-private fields must be placed in the `extra` of the Map they belong to and must not be written as unregistered top-level keys.
 
 ## Reading rules

@@ -81,7 +81,7 @@ const COPY: Record<Locale, {
     rows: {
       solid: { name: '實線', note: '缺少或為空時是實線' },
       dash: { name: '虛線', note: '圓頭讓每段兩端各多出 w/2，間隙看起來變窄' },
-      offset: { name: '偏移', note: `圖案朝起點方向移動 ${OFFSET}：第一段只剩 ${16 - OFFSET}，後面的段整體左移（SHAPE-26）。上方淺灰為 dashOffset = 0` },
+      offset: { name: '偏移', note: `圖樣朝起點方向移動 ${OFFSET}：第一段只剩 ${16 - OFFSET}，後面的段整體左移（SHAPE-26）。上方淺灰為 dashOffset = 0` },
       dot: { name: '點線', note: '即 {0, 3w}：長度為 0 的線段在圓頭下畫成圓點（NIB-5）' },
       dashDot: { name: '點劃線', note: '線段與圓點交替' },
       arrow: { name: '箭頭', note: 'OpenArrow，外形由軟體決定；只用於 Line、Polyline' },

@@ -34,9 +34,9 @@ Readers need to read the resource package from Standard (images) up; Core and Ba
 
 The resource package may come from an untrusted source.
 
-- **EXTRA-6** Do not extract the resource package directly into the working directory.
+- **EXTRA-6** Readers must not extract the resource package directly into the working directory.
 - **EXTRA-7** Before reading any entry, allocating buffers or starting a decoder, check the resource budget first: at least the number of entries, the size of a single entry, the total uncompressed size and the compression ratio. The specific values are up to the app.
-- **EXTRA-8** Keep accumulating the actual usage while decompressing and decoding as a stream; do not trust only the sizes declared in the ZIP. Stop immediately when any budget is exceeded, and treat that resource as missing.
+- **EXTRA-8** Keep accumulating the actual usage while decompressing and decoding as a stream; readers must not rely solely on the sizes declared in the ZIP. Stop immediately when any budget is exceeded, and treat that resource as missing.
 - **EXTRA-9** SVG must be treated as a static image: disable scripts, event handlers, external network resources, external file references and any other executable content; if it cannot be safely downgraded, do not display the resource.
 - **EXTRA-10** When the `mimeType` is unknown, clearly disagrees with the result of content sniffing, or the decoder rejects the content, the resource is treated as unavailable.
 
@@ -53,7 +53,7 @@ During a full save, the main file and the resource package are replaced in order
 
 - **EXTRA-12** Determine the set of resources the new main file will reference.
 - **EXTRA-13** Generate a temporary resource package containing the **union** of the resources referenced by the old main file and the new main file, and verify it.
-- **EXTRA-14** Generate and verify the temporary main file, but do not replace it yet.
+- **EXTRA-14** Generate and verify the temporary main file, but do not use it to replace the existing main file yet.
 - **EXTRA-15** First replace the target resource package with the temporary resource package, and atomically replace the main file last.
 - **EXTRA-16** Only after the main file has been replaced successfully may entries that are no longer referenced, or the whole resource package, be deleted; extra resources left behind by a crash may be cleaned up later.
 - **EXTRA-17** When the content of a resource at the same path changes, a writer should use a new path (for example by including a content digest in the file name), so that the old main file does not read the new content before the replacement is complete.

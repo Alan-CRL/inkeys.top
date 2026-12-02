@@ -85,7 +85,7 @@ title: Media 區塊
 
 ### 幾何
 
-- **MEDIA-1** 視覺媒體的框是左上角 `(0, 0)`、右下角 `(width, height)` 的矩形，單位為 Canvas 單位；先按 `crop` 取出資源的一部分，再按 `fit` 放進框裡，最後套用 `transform`，並隨頁面 `viewport` 對應（CANVAS-17）。
+- **MEDIA-1** 視覺媒體的框是左上角 `(0, 0)`、右下角 `(width, height)` 的矩形，單位為 Canvas 單位；先按 `crop` 取出資源的一部分，再按 `fit` 放進框裡，最後套用 `transform`，並依頁面的 `viewport` 進行座標轉換（CANVAS-17）。
 - **MEDIA-2** `transform` 按 `[a, b, c, d, e, f]` 儲存：
 
   ```text
@@ -109,7 +109,7 @@ title: Media 區塊
 
 ### PDF 與播放
 
-- **MEDIA-9** 能解析 PDF 時以實際頁數為準；與 `pageCount` 不符時採用實際頁數並回報警告。越界的 `pageIndex` 鉗制到有效範圍。資源缺失時，可以用 `pageCount` 與 `pageIndex` 顯示頁碼預留位置。
+- **MEDIA-9** 能解析 PDF 時以實際頁數為準；與 `pageCount` 不符時採用實際頁數並回報警告。越界的 `pageIndex` 鉗制到有效範圍。資源缺失時，可以用 `pageCount` 與 `pageIndex` 顯示含頁碼的預留區塊。
 - **MEDIA-10** `startTime` 小於 `0` 時取 `0`，超過時長時取末尾；無效的 `playbackRate` 取 `1`。
 - **MEDIA-11** 自動播放可能受平台權限、靜音政策或使用者設定限制；無法自動播放不是錯誤。
 
@@ -182,7 +182,7 @@ title: Media 區塊
 | 讀取器缺少的能力 | 顯示方式 |
 | --- | --- |
 | Media（核心級、基礎級） | 略過 |
-| PDF、音訊、影片（標準級） | 保留版面預留位置，提示不支援 |
+| PDF、音訊、影片（標準級） | 在版面上保留該媒體的位置，並提示不支援 |
 
 匯出到核心級、基礎級時可以刪除 Media；PDF 可以把目前頁面點陣化為 PNG，見[相容匯出](../compatibility#相容匯出)。
 

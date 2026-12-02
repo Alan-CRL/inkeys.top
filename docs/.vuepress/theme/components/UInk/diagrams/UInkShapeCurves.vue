@@ -155,7 +155,7 @@ const COPY: Record<Locale, {
     ok: 'within 0.25, so no corners are visible (SHAPE-24).',
     notOk: 'more than 0.25, so more points are needed.',
     noteBefore: 'The figure samples evenly in ',
-    noteAfter: '; adaptive sampling by curvature needs fewer points (the public sample uses 29 per branch).',
+    noteAfter: '; adaptive sampling based on curvature can use fewer points (the public sample uses 29 per branch).',
   },
 }
 

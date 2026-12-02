@@ -69,7 +69,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Compositing a highlighter as a whole',
-    desc: opacity => `A highlighter (opacity ${opacity}) must first compute the area covered by the whole stroke, then composite it onto the canvas once; compositing segment by segment darkens the places where the stroke doubles back (INK-10).`,
+    desc: opacity => `To render a highlighter stroke (opacity ${opacity}), the reader must first compute the area covered by the entire stroke, then composite that area onto the canvas once; compositing segment by segment darkens the places where the stroke doubles back (INK-10).`,
     panels: {
       whole: {
         name: 'Correct: composite the whole stroke once',

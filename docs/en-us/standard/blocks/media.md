@@ -110,7 +110,7 @@ Units are the resource's own coordinates: pixels for bitmaps, `viewBox` units fo
 ### PDF and playback
 
 - **MEDIA-9** When the PDF can be parsed, the actual page count is authoritative; when it disagrees with `pageCount`, the actual page count is used and a warning is reported. An out-of-range `pageIndex` is clamped to the valid range. When the resource is missing, `pageCount` and `pageIndex` may be used to show a page-number placeholder.
-- **MEDIA-10** A `startTime` less than `0` becomes `0`; one beyond the duration becomes the end; an invalid `playbackRate` becomes `1`.
+- **MEDIA-10** Clamp `startTime` to the range from `0` to the media duration; an invalid `playbackRate` becomes `1`.
 - **MEDIA-11** Autoplay may be restricted by platform permissions, muting policies or user settings; failing to autoplay is not an error.
 
 ### Error tolerance

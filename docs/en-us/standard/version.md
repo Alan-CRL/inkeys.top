@@ -19,7 +19,7 @@ UInk 1.1, `Header.version = 11`.
 
 - **VER-1** Version number = major version × 10 + minor version. `10` is 1.0, `11` is 1.1, and `20` will be 2.0.
 - **VER-2** A 1.1 writer must write `version = 11`, even if the file uses only capabilities that already existed in 1.0.
-- **VER-3** A reader first validates the first block: it must be an `array(7)` Header with `type = 0` and `version` between `10` and `19`. If any condition is not met, the reader must refuse to parse the file as UInk 1.x.
+- **VER-3** A reader first validates the first block: it must be an `array(7)` Header with `type = 0` and a `version` from `10` through `19` inclusive. If any condition is not met, the reader must refuse to parse the file as UInk 1.x.
 - **VER-4** When a reader meets a file with the same major version but a higher minor version, it must read it on a best-effort basis: skip unknown blocks and keys, display the rest by the known rules, and it may tell the user "The file comes from a newer version; some content may not be displayed".
 - **VER-5** A 1.1 reader does not guarantee full compatibility with `version = 10` files; when it meets one, it should read it on a best-effort basis: parse it by the 1.1 rules, skip content that is unknown or does not conform to 1.1, display the rest, and it may tell the user "The file comes from UInk 1.0; some content may not be displayed correctly". Coordinates in 1.0 files are likewise interpreted as Device pixels, without conversion.
 - **VER-6** UInk registers no magic identifier. The `.uink` extension is only used to recognize files and does not replace the check in VER-3.
@@ -45,7 +45,7 @@ After updating per the errata, a 1.0 reader opening a 1.1 file ignores the new f
 | Nib description `nib` and cap `cap`; `lineCap` / `lineJoin` for Shape strokes | [Nibs and Caps](common/nib) |
 | Shape object layer `object`, and the Shape Preset Registry at Full | [Shape Block](blocks/shape), [Shape Preset Registry](appendix/shape-presets) |
 | Media `fit` and `crop` | [Media Block](blocks/media) |
-| How to write curves and free shapes: sample them in order into Polyline / Polygon, and write disconnected pieces separately (SHAPE-24, SHAPE-25) | [Shape Block](blocks/shape#curves-and-free-form-shapes) |
+| How to write curves and free-form shapes: sample them in order into Polyline / Polygon, and write disconnected pieces separately (SHAPE-24, SHAPE-25) | [Shape Block](blocks/shape#curves-and-free-form-shapes) |
 | Rule IDs, Glossary, single-file spec and `llms.txt` | [Glossary](glossary) |
 
 ### Changed
@@ -59,7 +59,7 @@ After updating per the errata, a 1.0 reader opening a 1.1 file ignores the new f
 | Clear | All readers must support it | Belongs to the Inkeys extension; other readers handle it by the fallback rules |
 | Erase Ink | Standard capability | Belongs to the Inkeys extension; readers that do not implement that level must skip it |
 | `renderOnlyWhenLatest` | Standard capability | Belongs to Full; lower-level readers ignore it |
-| PowerPoint page number binding | No official field | Canvas `binding = 1`, `slideId` optional |
+| PowerPoint binding by `pageIndex` | No official field | Canvas `binding = 1`, `slideId` optional |
 
 ### Unchanged
 

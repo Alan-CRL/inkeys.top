@@ -55,7 +55,7 @@ Page metadata belongs to "a page on a given Device" and, like `viewport`, is wri
 | Field | Type | Requirement | Description |
 | --- | --- | --- | --- |
 | `color` | [Color Map](../common/color) | Required | Background color |
-| `pattern` | int32 | Optional | `0` Blank (default), `1` Dots, `2` Grid; `3`–`127` reserved, `128`+ private |
+| `pattern` | int32 | Optional | `0` Blank (default), `1` Dots, `2` Grid (square grid); `3`–`127` reserved, `128`+ private |
 
 <!-- visual: background-patterns — 同一页在 Blank、Dots、Grid 三种图案下的样子 -->
 <UInkBackgroundPatterns />
@@ -85,7 +85,7 @@ Page metadata belongs to "a page on a given Device" and, like `viewport`, is wri
 
 ## viewport
 
-`viewport` describes which Canvas position the Device's top-left corner faces, and how many times it is magnified.
+The `viewport` specifies which point on the Canvas maps to the Device's top-left corner and what scale factor to use.
 
 | Field | Type | Requirement | Description |
 | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ canvasY = deviceY / viewport.scale + viewport.y
 ```
 
 - **CANVAS-16** When `viewport` is missing, it is `{ x: 0, y: 0, scale: 1 }`.
-- **CANVAS-17** All content blocks (Ink, Shape, Media) are mapped by the same `viewport`; stroke widths and outline widths are likewise multiplied by `scale`.
+- **CANVAS-17** All content blocks (Ink, Shape, Media) are mapped by the same `viewport`; Ink stroke widths and Shape stroke widths are also multiplied by `scale`.
 - **CANVAS-18** The Canvas range currently visible on the Device is `Device.width / scale` wide and `Device.height / scale` high. When the Device size changes, the top-left corner stays fixed and the visible range grows or shrinks toward the bottom right.
 - **CANVAS-19** `viewport.x` / `y` are Canvas coordinates and have nothing to do with the Device's own `x` / `y` (DEV-3).
 - **CANVAS-20** UInk does not register viewport rotation, skew or non-uniform scaling.
@@ -133,7 +133,7 @@ canvasY = deviceY / viewport.scale + viewport.y
   "layerIndex": 0,
   "layerNumber": 0,
   "viewport": { "x": -320.0, "y": 180.0, "scale": 1.5 },
-  "background": { "color": { "fallback": 16777215 }, "pattern": 1 }   // white dots
+  "background": { "color": { "fallback": 16777215 }, "pattern": 1 }   // white background with a dot pattern
 }
 ```
 

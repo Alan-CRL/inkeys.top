@@ -2,7 +2,7 @@
 title: 分級與認證
 ---
 
-UInk 的功能分成四個主等級和一個附加等級。等級告訴實作者「要對接什麼」：只做核心級，就能和其他 UInk 軟體正確互通；做到更高等級，能保留的內容就更多。
+UInk 的功能分成四個主等級和一個附加等級。等級告訴實作者「需要實作哪些功能」：只做核心級，就能和其他 UInk 軟體正確互通；做到更高等級，能保留的內容就更多。
 
 ::: tip 等級不寫進檔案
 檔案裡沒有「等級」欄位，可以自由組合任何功能。等級是**實作**的一致性等級：讀取器和寫入器分別對照本頁的檢查清單驗證，然後宣告自己達到的等級。
@@ -92,7 +92,7 @@ UInk 1.1 讀取：標準級 + Inkeys 附加級；寫入：基礎級
 讀取：
 
 - [ ] 識別 Workspace 類型；PPT 頁面按 `slideId` 或頁碼綁定，綁定失敗時保留為未綁定頁；保留頁不放進正常頁序。（HEXT-7、HEXT-10、HEXT-14、CANVAS-11–CANVAS-15）
-- [ ] 套用 `viewport`；筆跡、圖形、Media 同樣受 `viewport` 對應。（CANVAS-16–CANVAS-22）
+- [ ] 套用 `viewport`；筆跡、圖形、Media 都依同一個 `viewport` 進行座標轉換。（CANVAS-16–CANVAS-22）
 - [ ] 顯示圖片 Media，支援 `transform`、`opacity`、`fit`、`crop`；安全讀取資源包；資源缺失時保留版面。（MEDIA-1–MEDIA-7、MEDIA-12、MEDIA-13、EXTRA-1–EXTRA-11）
 - [ ] 把圖形物件層的多個部件當作一個物件；物件層不完整時退回獨立 Shape。（SHAPE-11–SHAPE-14）
 - [ ] 按 `undoId` 分組復原。（INK-3）
@@ -110,7 +110,7 @@ UInk 1.1 讀取：標準級 + Inkeys 附加級；寫入：基礎級
 - [ ] 按 `layerIndex` 合成多圖層；支援多 Device、Window 與巢狀 Workspace。（FILE-11–FILE-13、DEV-5–DEV-7、HEXT-11、HEXT-12）
 - [ ] 使用 HDR 顏色；繪製 Advanced Highlighter 的點層級樣式錨點。（COLOR-2、INK-12）
 - [ ] 顯示 PDF 頁、播放音訊與影片。（MEDIA-8–MEDIA-11）
-- [ ] 按註冊預設的 `construction` 重建可編輯圖形。（SHAPE-15、PRESET-1–PRESET-23）
+- [ ] 按已登錄預設的 `construction` 重建可編輯圖形。（SHAPE-15、PRESET-1–PRESET-23）
 - [ ] 執行 `renderOnlyWhenLatest` 規則。（INK-15）
 
 寫入：

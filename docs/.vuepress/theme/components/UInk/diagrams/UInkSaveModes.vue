@@ -91,7 +91,7 @@ const COPY: Record<Locale, {
     sep: '、',
     modes: [
       { title: '完整儲存', text: '先寫入一個暫存檔，驗證後整體取代原檔案。新檔案是緊湊的，Header 中的統計重新計算。' },
-      { title: '向最後一個 Canvas 追加', text: '每次提筆，就把這一筆作為完整的區塊追加到檔案末尾，它屬於最後一個 Canvas（第 3 頁）。前面的內容一個位元組都不動。' },
+      { title: '向最後一個 Canvas 追加', text: '每次抬筆，就把這一筆作為完整的區塊追加到檔案末尾，它屬於最後一個 Canvas（第 3 頁）。前面的內容一個位元組都不動。' },
       { title: '按頁追加', text: '第 2 頁改動後，把它完整的新版本 P2′ 追加到末尾。舊的 P2 仍留在檔案裡，但不再顯示，下次整理時移除。' },
     ],
     tags: { appended: '追加', replaced: '被取代', unchanged: '不修改', recomputed: '重新計算' },
