@@ -49,7 +49,7 @@ const COPY: Record<Locale, {
 }> = {
   'zh-CN': {
     title: '端帽与拐角',
-    desc: '蓝色是描边覆盖的区域，虚线是中心线，竖虚线标出端点的位置。缺省时端帽与拐角都是 Round（NIB-3、NIB-4）；Ink 的端帽只对圆形笔尖有效。Miter 的尖角超过描边宽度的 4 倍时退回斜切（SHAPE-10）。',
+    desc: '蓝色是描边覆盖的区域，虚线是中心线，竖虚线标出端点的位置。缺省时端帽与拐角都是 Round（NIB-3、NIB-4）；Ink 的端帽只对圆形笔尖有效。Miter 拐角应按限值 4 绘制：尖角长度超过描边宽度的 4 倍时按 Bevel 绘制；采用其他限值不算错误（SHAPE-10）。',
     capHead: '端帽',
     joinHead: '拐角（只用于 Shape 描边）',
     caps: { Round: '端点处加半圆', Square: '向外延伸半个宽度', Butt: '在端点处截止' },
@@ -59,7 +59,7 @@ const COPY: Record<Locale, {
   },
   'zh-TW': {
     title: '端帽與轉角',
-    desc: '藍色是描邊覆蓋的區域，虛線是中心線，垂直虛線標出端點的位置。未指定時端帽與轉角都是 Round（NIB-3、NIB-4）；Ink 的端帽只對圓形筆尖有效。Miter 的尖角超過描邊寬度的 4 倍時退回斜切（SHAPE-10）。',
+    desc: '藍色是描邊覆蓋的區域，虛線是中心線，垂直虛線標出端點的位置。未指定時端帽與轉角都是 Round（NIB-3、NIB-4）；Ink 的端帽只對圓形筆尖有效。Miter 轉角應按限值 4 繪製：尖角長度超過描邊寬度的 4 倍時按 Bevel 繪製；採用其他限值不算錯誤（SHAPE-10）。',
     capHead: '端帽',
     joinHead: '轉角（只用於 Shape 描邊）',
     caps: { Round: '端點處加半圓', Square: '向外延伸半個寬度', Butt: '在端點處截止' },
@@ -69,7 +69,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Caps and joins',
-    desc: 'Blue is the area covered by the stroke, the dashed line is the center line, and the vertical dashed lines mark the endpoints. Caps and joins default to Round (NIB-3, NIB-4); an Ink cap applies to circle nibs only. A Miter join falls back to a bevel when its point is longer than 4 times the stroke width (SHAPE-10).',
+    desc: 'Blue is the area covered by the stroke, the dashed line is the center line, and the vertical dashed lines mark the endpoints. Caps and joins default to Round (NIB-3, NIB-4); an Ink cap applies to circle nibs only. Miter joins should use a limit of 4: when the miter length exceeds 4 times the stroke width, the join is drawn as Bevel; using another limit is not an error (SHAPE-10).',
     capHead: 'cap',
     joinHead: 'join (Shape strokes only)',
     caps: { Round: 'Adds a half circle at the end', Square: 'Extends half the width past the end', Butt: 'Stops at the endpoint' },

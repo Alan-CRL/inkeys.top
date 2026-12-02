@@ -93,7 +93,7 @@ const COPY: Record<Locale, {
 }> = {
   'zh-CN': {
     title: 'Header 的字节布局',
-    desc: total => `Header 固定 ${total} 字节：数组头 0x97 表示 7 个元素，之后每个字段先是一个类型标记字节，数值按固定宽度、高位在前写出。下面是本页示例的实际字节（十六进制）。`,
+    desc: total => `Header 固定 ${total} 字节：数组头 0x97 表示 7 个元素，之后每个字段先是一个类型标记字节：整数按固定宽度、高位在前写出，guid 的 str8 在标记后先写一个长度字节。下面是本页示例的实际字节（十六进制）。`,
     arrayHead: '数组头',
     values: { array: '7 个元素', guid: '36 个字符' },
     meta: (size, range) => `${size} 字节 · 偏移 ${range}`,
@@ -108,7 +108,7 @@ const COPY: Record<Locale, {
   },
   'zh-TW': {
     title: 'Header 的位元組配置',
-    desc: total => `Header 固定 ${total} 位元組：陣列標頭 0x97 表示 7 個元素，之後每個欄位先是一個類型標記位元組，數值按固定寬度、高位在前寫出。下面是本頁範例的實際位元組（十六進位）。`,
+    desc: total => `Header 固定 ${total} 位元組：陣列標頭 0x97 表示 7 個元素，之後每個欄位先是一個類型標記位元組：整數按固定寬度、高位在前寫出，guid 的 str8 在標記後先寫一個長度位元組。下面是本頁範例的實際位元組（十六進位）。`,
     arrayHead: '陣列標頭',
     values: { array: '7 個元素', guid: '36 個字元' },
     meta: (size, range) => `${size} 位元組 · 偏移 ${range}`,
@@ -123,7 +123,7 @@ const COPY: Record<Locale, {
   },
   'en-US': {
     title: 'Header byte layout',
-    desc: total => `The Header is always ${total} bytes: the array header 0x97 means 7 elements, and each field starts with a type marker byte followed by the value at a fixed width, most significant byte first. Below are the actual bytes (hex) of this page's example.`,
+    desc: total => `The Header is always ${total} bytes: the array header 0x97 means 7 elements, and each field starts with a type marker byte: integers follow at a fixed width, most significant byte first, and the str8 guid has a length byte after its marker. Below are the actual bytes (hex) of this page's example.`,
     arrayHead: 'Array header',
     values: { array: '7 elements', guid: '36 characters' },
     meta: (size, range) => `${size} ${size === 1 ? 'byte' : 'bytes'} · offset ${range}`,
