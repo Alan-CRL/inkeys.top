@@ -183,7 +183,7 @@ export default defineThemeConfig({
         '/version': zhTWVersionSidebar,
         '/jabber': zhTWVersionSidebar,
       },
-      // 只有规范概览页有译文；集合让 /zh-tw/standard/ 拿到翻译后的规范侧栏。
+      // 规范全部页面都有译文；集合让 /zh-tw/standard/ 拿到翻译后的规范侧栏。
       collections: [
         // 版本列表：繁中 / 英文的 inkeys3 有译文，更新日志是镜像页（见 i18n/mirror.ts）。
         {

@@ -13,6 +13,8 @@ const COPY: Record<Locale, {
   leadAfter: string
   read: string
   samples: string
+  // 公开样例小节的锚点：随各语言规范页的标题生成
+  samplesAnchor: string
   scene: string
   whiteboard: string
   slide: string
@@ -26,6 +28,7 @@ const COPY: Record<Locale, {
     leadAfter: '：多页、多屏、图片与 PDF 都收在里面。换一款软件打开，每一笔都在原处。',
     read: '阅读规范',
     samples: '下载样例',
+    samplesAnchor: '公开样例',
     scene: '一个 .uink 文件展开成四页：白板页、带批注的 PPT 幻灯片、图片和 PDF 讲义页，随后又收回成一个文件。',
     whiteboard: '白板页',
     slide: 'PPT 幻灯片',
@@ -39,6 +42,7 @@ const COPY: Record<Locale, {
     leadAfter: '：多頁、多螢幕、圖片與 PDF 都收在裡面。換一款軟體開啟，每一筆都在原處。',
     read: '閱讀規範',
     samples: '下載範例',
+    samplesAnchor: '公開範例',
     scene: '一個 .uink 檔案展開成四頁：白板頁、帶批註的 PPT 投影片、圖片和 PDF 講義頁，隨後又收回成一個檔案。',
     whiteboard: '白板頁',
     slide: 'PPT 投影片',
@@ -52,6 +56,7 @@ const COPY: Record<Locale, {
     leadAfter: ' file, with multiple pages, multiple screens, images and PDFs all inside. Open it in another app and every stroke is right where you left it.',
     read: 'Read the spec',
     samples: 'Get samples',
+    samplesAnchor: 'public-samples',
     scene: 'A .uink file unfolds into four pages: a whiteboard page, an annotated PowerPoint slide, an image and a PDF handout page, then folds back into one file.',
     whiteboard: 'Whiteboard',
     slide: 'PowerPoint slide',
@@ -124,7 +129,7 @@ const toggle = () => {
         </p>
         <div class="uink-hero__actions">
           <VPLink class="uink-btn uink-btn--primary" :href="`${prefix}standard/intro`" no-icon>{{ t.read }}</VPLink>
-          <VPLink class="uink-btn uink-btn--secondary" :href="`${prefix}standard/conformance#公开样例`" no-icon>{{ t.samples }}</VPLink>
+          <VPLink class="uink-btn uink-btn--secondary" :href="`${prefix}standard/conformance#${t.samplesAnchor}`" no-icon>{{ t.samples }}</VPLink>
         </div>
       </div>
 

@@ -95,7 +95,7 @@ export const enUSVersionSidebar = [
     { text: 'Ramblings', link: '/en-us/jabber' },
 ]
 
-// UInk 1.1 规范侧栏（繁中 / 英文）：只有概览页有译文，其余条目是镜像页。
+// UInk 1.1 规范侧栏（繁中 / 英文）：全部页面都有译文。
 // 结构与顺序需与 plume.config.ts 里简体中文的规范侧栏一致。
 export const zhTWStandardSidebar = [
     { text: '概覽', link: '/zh-tw/standard/' },
