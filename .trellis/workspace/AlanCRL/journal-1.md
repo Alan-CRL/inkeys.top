@@ -897,3 +897,30 @@ V3文字已确认；完成上方中心截面立方体、下方面积相减构造
 ### Status
 
 [OK] **Completed**
+
+
+## Session 31: UInk 1.1 正式版、支持软件与规范三语翻译
+<!-- trellis-session: v=2 fp=d13e59d16a84a179 -->
+
+**Date**: 2026-12-02
+**Task**: UInk 1.1 正式版、支持软件与规范三语翻译
+**Branch**: `main`
+
+### Summary
+
+UInk 1.1 去掉 Beta 转正式版；概览页新增 InkCanvasForPDF、SCHOOL_TOOLS_PDF，四款软件标注 UInk 1.1；standard 全部 23 页与 28 个图示完成 en-US / zh-TW 翻译；Codex（gpt-6.2-sol high 只读）复审后修正英文 11 处、繁中 2 处含义错误及术语；修正三处图示与规范正文不一致（HeaderBytes str8、Miter 限值、Canvas 作用域）
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `896f34f` | feat(uink): UInk 1.1 转为正式版，支持软件新增 InkCanvasForPDF 与 SCHOOL_TOOLS_PDF |
+| `a69c6c3` | feat(uink): 规范图示组件支持简体、繁中、英文三语 |
+| `6204130` | feat(i18n): UInk 规范全部页面翻译为繁体中文与英文 |
+| `107c893` | docs(spec): 记录 UInk 规范三语同步约定与无头检查的语言陷阱 |
+| `0386526` | fix(i18n): 按复审修正 UInk 规范英文与繁中译文 |
+| `0b3f1d0` | fix(uink): 修正三处图示说明与规范正文不一致 |
+
+### Status
+
+[OK] **Completed**

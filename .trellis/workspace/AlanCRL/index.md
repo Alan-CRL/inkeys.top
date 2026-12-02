@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 30
-- **Last Active**: 2026-11-27
+- **Total Sessions**: 31
+- **Last Active**: 2026-12-02
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~899 | Active |
+| `journal-1.md` | ~926 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 31 | 2026-12-02 | UInk 1.1 正式版、支持软件与规范三语翻译 | `896f34f`, `a69c6c3`, `6204130`, `107c893`, `0386526`, `0b3f1d0` | `main` |
 | 30 | 2026-11-27 | 处理 GSC 索引问题 | `f5e345a` | `main` |
 | 29 | 2026-11-25 | 下载侧栏分组、Inkeys3 介绍页与 Win7 兼容页（三语） | `b7f5d9f`, `35f048a`, `807186f` | `main` |
 | 28 | 2026-11-25 | 网站三语 i18n（zh-CN / zh-TW / en-US） | `7f81652`, `333a7ef` | `main` |
