@@ -1,6 +1,6 @@
 # UInk Spec Guidelines
 
-Conventions for editing the UInk specification in `docs/standard/**`, its single-file bundle, and its public samples. UInk 1.1 Beta was written to these rules on 2026-11-24; decisions live in `.trellis/tasks/*uink-1-1-spec*/`.
+Conventions for editing the UInk specification in `docs/standard/**`, its translations, its single-file bundle, and its public samples. UInk 1.1 was written to these rules on 2026-11-24 and released as final (no longer Beta) on 2026-12-02; decisions live in `.trellis/tasks/*uink-1-1-spec*/` and `.trellis/tasks/*uink-1-1-release-i18n*/`.
 
 ## Page Contract
 
@@ -46,6 +46,17 @@ comm -23 /tmp/ref.txt /tmp/def.txt                                              
 **Symptom**: a table row silently gains extra columns.
 **Cause**: absolute values such as `|e − s|` or `√|det T|` inside a table cell, even inside backticks.
 **Fix**: escape as `\|` in table cells. Outside tables write `|…|` normally.
+
+## Translations
+
+Every page under `docs/standard/` has a translation at the same path under `docs/en-us/standard/` and `docs/zh-tw/standard/` (since 2026-12-02; terminology in `.trellis/tasks/*uink-1-1-release-i18n*/research/terminology.md`).
+
+- A spec change is not done until all three locales are changed. Rule IDs, field tables and examples must stay in sync; the rule-ID check below must give the same defined set in all three directories.
+- Normative words: en `must / must not / should / may`, zh-TW `必須 / 不得 / 應 / 可以`. Levels: en `Core / Basic / Standard / Full / Inkeys extension`, zh-TW `核心級 / 基礎級 / 標準級 / 完整級 / Inkeys 附加級`.
+- Heading ids follow the translated heading text, so `#anchors` differ per locale (`conformance#公开样例` / `#公開範例` / `#public-samples`). Components that link to an anchor keep it in their `COPY` dictionary (see `UInkHero.vue` `samplesAnchor`).
+- Diagram components (`theme/components/UInk/diagrams/*.vue`) hold their text in a `COPY: Record<Locale, …>` dictionary; state values that drive classes are English keys, never display text.
+- The single-file bundle and `llms.txt` stay zh-CN only; translations link to them with "(in Chinese)" / "（簡體中文）".
+- After a build, run `node .trellis/tasks/archive/*/12-02-uink-spec-translate/check-links.mjs` (all in-site links and anchors of the three locales) and, for diagram changes, `12-02-uink-diagrams-i18n/verify-diagrams.cjs <dist> <baseline dist> <shots dir>`.
 
 ## Sidebar and Single-File Bundle
 
@@ -94,7 +105,7 @@ pnpm fixtures:uink          # = node scripts/uink-fixtures/build.mjs (Node ≥ 2
 
 ### Status
 
-The 16 samples are final (2026-11-24; `16-core-shape-curves` added the same day), but their `expected` texts are **not yet validated by a real reader**. Inkeys validates them while adapting to 1.1. If an expectation disagrees with the spec text, the spec text wins; fix the sample.
+The 16 samples are final (2026-11-24; `16-core-shape-curves` added the same day). UInk 1.1 is a final release (manifest `format: UInk 1.1 conformance fixtures`). If an expectation disagrees with the spec text, the spec text wins; fix the sample.
 
 ## Settled Semantics (do not reintroduce)
 

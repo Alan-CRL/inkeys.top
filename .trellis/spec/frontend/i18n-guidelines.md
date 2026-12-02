@@ -41,6 +41,7 @@ Read this before you add a page, translate a page, add a navbar or sidebar entry
 | Mirror page without a `.md` | Plume's `PageContextMenu` prefetches the `.md` on mount even when `llmstxt: false` hides the menu. `plugin.ts` `onGenerated` writes each mirror's body (with the notice) to its `.md`. |
 | Mirror page whose route imports the virtual `.md` | Rolldown `UNRESOLVED_IMPORT`. `chunkFilePath` must point to `temp/pages/<html>.vue`. |
 | `<any value>` (ASCII after `<`) in Markdown | Vue compile error "Element is missing end tag". Escape as `&lt;any value&gt;`. CJK text like `<任意值>` is safe. |
+| Headless browser check of an unprefixed zh-CN page after a page gets a translation | Playwright's default `en-US` locale makes the head script redirect to `/en-us/…`, so the check silently measures the English page. Create the context with `locale: 'zh-CN'`. |
 | Shortcut added to `redirectPlugin.config` | Bypasses language matching. Add it to `SHORTCUTS` instead. |
 | Head script text differs between SSR and client | VuePress re-inserts the tag on navigation. Only build-time-fixed data, sorted. |
 
