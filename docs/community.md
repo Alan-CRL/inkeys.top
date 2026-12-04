@@ -1,110 +1,31 @@
 ---
-title: 社区名片
+title: 社区
 ---
 
-> 智绘教Inkeys 前行路上，我们由衷的感谢所有的支持智绘教的朋友们！
+智绘教Inkeys 一路走来，离不开每一位朋友的支持，我们由衷地感谢大家！
 
-## 社区伙伴
+## 贡献者
 
-<CardGrid>
-    <LinkCard title="作者" href="https://github.com/Alan-CRL">
-        <div class="card-content">
-            <img src="https://www.github.com/Alan-CRL.png" alt="Alan CRL" width="80" />
-            <div class="text-content">
-                <p class="name" id="rainbow-name">Alan CRL</p>
-                <p class="role">🚧 💻 🎨 📖 📹 👀 🎭 📦 🚇 ✅</p>
-            </div>
-        </div>
-    </LinkCard>
-    <LinkCard title="贡献者" href="https://github.com/Flysoft">
-        <div class="card-content">
-            <img src="https://www.github.com/Flysoft.png" alt="Flysoft" width="80" />
-            <div class="text-content">
-                <p class="name">Flysoft</p>
-                <p class="role">💻 🤔 💡</p>
-            </div>
-        </div>
-    </LinkCard>
-    <LinkCard title="贡献者" href="https://github.com/lh11117">
-        <div class="card-content">
-            <img src="https://www.github.com/lh11117.png" alt="lh11117" width="80" />
-            <div class="text-content">
-                <p class="name">lh11117</p>
-                <p class="role">💻 🤔</p>
-            </div>
-        </div>
-    </LinkCard>
-</CardGrid>
+<ContributorGrid />
 
-还有他们：  
-[ALTaleX](https://github.com/ALTaleX531) 🤔 💻 💡  
-[Leafuke](https://github.com/Leafuke) 🤔  
-[Darion](https://github.com/DarionDong) 🤔  
-[Supra4E8C](https://github.com/LTbinglingfeng) 🤔  
-[2,2,3-三甲基戊烷](https://github.com/2-2-3-trimethylpentane) 🤔 📝 📖 🌍  
-[Jursin](https://github.com/Jursin) 🤔 🎨  
+## 特别感谢
 
-> 还有许多朋友直接或间接的为 智绘教Inkeys 提供了帮助，也一并感谢他们。  
+<LinkRows group="thanks" />
 
-> **关于本站**  
-> [Jursin](https://github.com/Jursin) 为本站的设计和维护付出了很多，[2,2,3-三甲基戊烷](https://github.com/2-2-3-trimethylpentane) 为本站编写了 Inkeys2 的教程，还有许多朋友对本站提供过帮助。在这里一并感谢他们！  
-
-> **关于服务器**  
-> 软件更新服务器（线路一）由 [智教联盟](https://forum.smart-teach.cn/) 提供。
+还有许多朋友直接或间接地为智绘教Inkeys 和本站提供了帮助，在这里一并感谢他们。
 
 ## 赞助者
 
-::: tip 提示
-赞助者只有联系 AlanCRL 后才会在列表中显示，然而还有许多热心的匿名赞助者，在这里也一并感谢他们！
-:::
+赞助者联系 AlanCRL 后才会列在这里；还有许多热心的匿名赞助者，在这里也一并感谢他们！
 
-- `郑子杰` <Badge type="tip" text="CNY 151.2" />
-- `bin` <Badge type="tip" text="CNY 100" />
-- `路人甲` <Badge type="tip" text="CNY 100" />
-- `启幕` <Badge type="tip" text="CNY 66" />
-- `B站游大伟` <Badge type="tip" text="CNY 20" />
-- `HettyBig` <Badge type="tip" text="CNY 20" />
-- `建俊` <Badge type="tip" text="CNY 19.99" />
-- `LEON - 小清新` <Badge type="tip" text="CNY 19.99" />
-- `2,2,3-三甲基戊烷` <Badge type="tip" text="CNY 10" />
-- `凌汛` <Badge type="tip" text="CNY 9.99" />
-- `Krouis` <Badge type="tip" text="CNY 9.99" />
-- `XT-XHM` <Badge type="tip" text="CNY 6.66" />
+<SponsorGrid />
 
 ## 赞助我们
 
-![](/SettingSponsor.png)
+<SponsorPanel>
 
-成功赞助后，可以联系作者将您的昵称和赞助的金额添加到社区名片中以表示感谢。
+如果智绘教Inkeys 帮到了你，欢迎请作者喝杯咖啡。
 
-<style scoped>
-.card-content {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
+赞助成功后，可以联系作者，把你的昵称和赞助金额加入上方的赞助者名单。
 
-.card-content img {
-  border-radius: 50%;
-}
-
-.text-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.name {
-  font-size: 1.3em;
-  font-weight: 600;
-  margin: 0;
-  transition: color 0.08s linear;
-}
-
-.role {
-  font-size: 1em;
-  font-weight: 500;
-  color: var(--vp-c-text-2);
-  margin: 0;
-}
-</style>
+</SponsorPanel>

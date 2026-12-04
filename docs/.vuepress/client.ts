@@ -11,6 +11,10 @@ import NewHome3 from './theme/components/NewHome3/NewHome3.vue'
 import UInkHero from './theme/components/UInk/UInkHero.vue'
 import UInkTierDemo from './theme/components/UInk/UInkTierDemo.vue'
 import UInkStructure from './theme/components/UInk/UInkStructure.vue'
+import LinkRows from './theme/components/Community/LinkRows.vue'
+import ContributorGrid from './theme/components/Community/ContributorGrid.vue'
+import SponsorGrid from './theme/components/Community/SponsorGrid.vue'
+import SponsorPanel from './theme/components/Community/SponsorPanel.vue'
 import './theme/styles/custom.css'
 import './theme/styles/site.css'
 
@@ -52,6 +56,11 @@ export default defineClientConfig({
     app.component('UInkHero', UInkHero)
     app.component('UInkTierDemo', UInkTierDemo)
     app.component('UInkStructure', UInkStructure)
+    // 链接页与社区页的面板（数据在 Community/data.ts，文字在 Community/copy.ts）
+    app.component('LinkRows', LinkRows)
+    app.component('ContributorGrid', ContributorGrid)
+    app.component('SponsorGrid', SponsorGrid)
+    app.component('SponsorPanel', SponsorPanel)
     for (const [file, mod] of Object.entries(uinkDiagrams)) {
       app.component(file.slice(file.lastIndexOf('/') + 1, -'.vue'.length), mod.default)
     }

@@ -1,0 +1,375 @@
+/*
+ * 链接页与社区页的面板样式（任务 12-04-link-community-relayout）。
+ * 只用全站令牌（site.css 的 --nh3-*，随深浅色切换），黑白灰；无入场或滚动动画，悬停只换底色。
+ * 组件放在 .vp-doc 里，需要抵消正文链接的下划线、外链箭头和段落外边距。
+ */
+
+.cm-panel {
+  margin: 16px 0 24px;
+  overflow: hidden;
+  background: var(--nh3-surface);
+  border-radius: var(--nh3-r-media, 16px);
+}
+
+/* ---------- 列表行 ---------- */
+
+.theme-plume .vp-doc a.cm-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 14px 20px;
+  color: var(--nh3-text);
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color var(--nh3-dur, 200ms) var(--nh3-ease, ease);
+}
+
+.theme-plume .vp-doc a.cm-row:hover {
+  background: var(--nh3-surface-hover);
+}
+
+.theme-plume .vp-doc a.cm-row:focus-visible {
+  outline: 2px solid var(--nh3-text);
+  outline-offset: -2px;
+}
+
+/* 行间分隔线从文字处开始，不贯穿图标列 */
+.cm-row + .cm-row::before {
+  position: absolute;
+  top: 0;
+  right: 20px;
+  left: 56px;
+  height: 1px;
+  background: var(--nh3-line);
+  content: '';
+}
+
+.cm-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: var(--nh3-text);
+}
+
+.cm-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cm-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.cm-desc {
+  color: var(--nh3-text2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cm-value {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--nh3-text2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-value-text {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.cm-arrow {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--nh3-text3);
+  transition: color var(--nh3-dur, 200ms) var(--nh3-ease, ease);
+}
+
+.cm-row:hover .cm-arrow {
+  color: var(--nh3-text);
+}
+
+/* 窄屏：号码 / 域名移到说明下方，右侧只留箭头，避免长邮箱撑破一行 */
+@media (max-width: 639px) {
+  .theme-plume .vp-doc a.cm-row {
+    grid-template-columns: 20px minmax(0, 1fr) 16px;
+    padding: 14px 16px;
+    gap: 2px 14px;
+  }
+
+  .cm-row + .cm-row::before {
+    right: 16px;
+    left: 50px;
+  }
+
+  .cm-value {
+    display: contents;
+  }
+
+  .cm-value-text {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .cm-arrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* ---------- 头像 ---------- */
+
+.cm-avatar {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--nh3-surface-hover);
+  border-radius: 50%;
+}
+
+.theme-plume .vp-doc .cm-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* 头像加载失败时的首字占位 */
+.cm-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--nh3-text2);
+  font-weight: 600;
+  user-select: none;
+}
+
+/* ---------- 作者大卡 ---------- */
+
+.theme-plume .vp-doc a.cm-author {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 24px;
+  margin: 16px 0;
+  color: var(--nh3-text);
+  font-weight: 400;
+  text-decoration: none;
+  background: var(--nh3-surface);
+  border-radius: var(--nh3-r-media, 16px);
+  transition: background-color var(--nh3-dur, 200ms) var(--nh3-ease, ease);
+}
+
+.theme-plume .vp-doc a.cm-author:hover {
+  background: var(--nh3-surface-hover);
+}
+
+.cm-author .cm-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+}
+
+.cm-author-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cm-author-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.cm-badge {
+  padding: 0 8px;
+  color: var(--nh3-text2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  border: 1px solid var(--nh3-line);
+  border-radius: var(--nh3-r-pill, 999px);
+}
+
+.cm-author-desc {
+  color: var(--nh3-text2);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* ---------- 贡献者网格 ---------- */
+
+.cm-people {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 24px;
+}
+
+.theme-plume .vp-doc a.cm-person {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  color: var(--nh3-text);
+  font-weight: 400;
+  text-decoration: none;
+  background: var(--nh3-surface);
+  border-radius: var(--nh3-r-control, 12px);
+  transition: background-color var(--nh3-dur, 200ms) var(--nh3-ease, ease);
+}
+
+.theme-plume .vp-doc a.cm-person:hover {
+  background: var(--nh3-surface-hover);
+}
+
+.cm-person .cm-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+.cm-person-name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.cm-person-roles {
+  margin-top: -6px;
+  color: var(--nh3-text2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (max-width: 767px) {
+  .cm-people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 赞助者网格（ul：抵消正文列表的圆点、缩进与项间距） ---------- */
+
+.theme-plume .vp-doc ul.cm-sponsors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 8px 20px;
+  margin: 16px 0 24px;
+  column-gap: 24px;
+  list-style: none;
+  background: var(--nh3-surface);
+  border-radius: var(--nh3-r-media, 16px);
+}
+
+.theme-plume .vp-doc li.cm-sponsor {
+  margin: 0;
+}
+
+.cm-sponsor {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.cm-sponsor-name {
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.cm-sponsor-amount {
+  flex-shrink: 0;
+  color: var(--nh3-text2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 639px) {
+  .theme-plume .vp-doc ul.cm-sponsors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 16px;
+    column-gap: 16px;
+  }
+
+  .cm-sponsor {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* ---------- 赞助我们 ---------- */
+
+.cm-donate {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  padding: 24px;
+  margin: 16px 0 24px;
+  background: var(--nh3-surface);
+  border-radius: var(--nh3-r-media, 16px);
+}
+
+.cm-donate-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-plume .vp-doc .cm-donate-text > :first-child {
+  margin-top: 0;
+}
+
+.theme-plume .vp-doc .cm-donate-text > :last-child {
+  margin-bottom: 0;
+}
+
+.cm-donate-image {
+  flex: 0 0 50%;
+  max-width: 50%;
+}
+
+.theme-plume .vp-doc .cm-donate-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--nh3-r-control, 12px);
+}
+
+@media (max-width: 639px) {
+  .cm-donate {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+    padding: 20px;
+  }
+
+  .cm-donate-image {
+    flex-basis: auto;
+    max-width: 100%;
+  }
+}
