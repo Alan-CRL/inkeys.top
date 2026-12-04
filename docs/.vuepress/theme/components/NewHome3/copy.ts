@@ -19,7 +19,7 @@ const zhCN = {
     // 每个分句单独成段，换行只发生在分句之间。
     tagline: ['让屏幕上的书写行云流水，', '让每一次操作都赏心悦目。'],
     download: '立即下载',
-    star: '为 GitHub 点亮 Star',
+    star: '在 GitHub 点亮 Star',
     stylePanel: '书写样式',
     openStylePanel: '调整书写样式',
     penGroup: '笔类型',
@@ -112,7 +112,7 @@ const zhTW: Copy = {
   hero: {
     tagline: ['讓螢幕上的書寫行雲流水，', '讓每一次操作都賞心悅目。'],
     download: '立即下載',
-    star: '為 GitHub 點亮 Star',
+    star: '在 GitHub 點亮 Star',
     stylePanel: '書寫樣式',
     openStylePanel: '調整書寫樣式',
     penGroup: '筆類型',
