@@ -52,11 +52,11 @@ export const LINKS: Record<LinkGroup, LinkItem[]> = {
   ],
 }
 
-export const AUTHOR = { login: 'Alan-CRL', name: 'Alan CRL' }
+export const AUTHOR = { login: 'Alan-CRL', name: 'AlanCRL' }
 
 /** 顺序与改版前社区页一致：先三位卡片贡献者，再“还有他们”名单 */
 export const CONTRIBUTORS: Person[] = [
-  { login: 'Flysoft', name: 'Flysoft', roles: ['code', 'ideas', 'example'] },
+  { login: 'FlysoftBeta', name: 'Flysoft', roles: ['code', 'ideas', 'example'] },
   { login: 'lh11117', name: 'lh11117', roles: ['code', 'ideas'] },
   { login: 'ALTaleX531', name: 'ALTaleX', roles: ['ideas', 'code', 'example'] },
   { login: 'Leafuke', name: 'Leafuke', roles: ['ideas'] },
