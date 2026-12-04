@@ -61,7 +61,7 @@ The author wrote a detailed development diary in chronological order. Here's a s
 - **Early stage**: PowerPoint objects are now found through the Running Object Table (ROT), which works even when the related registry entries are broken. Slideshow windows get three priority levels (has Application and ActivePresentation; has SlideShowWindow; the slideshow window is active or focused), and the helper rebinds dynamically based on them. When event registration fails, it polls the current slide every 500 ms.
 - **Alpha stage**: COM breakage usually comes from mixing WPS and Microsoft Office with different bitness or in the wrong installation order, which leaves the objects from the ROT impossible to early-bind. Switching to `dynamic` calls brought a long fight with disappearing properties, a window handle that couldn't be read (solved by matching the window title and position instead), and RCW reference counts that must be released exactly, or PowerPoint stays stuck in the background.
 - **Beta stage**: one WPS quirk after another, such as slideshow window sizes reported in slide proportions, WPS 2019 returning no window properties, WPS 2013 calling itself Microsoft PowerPoint, and properties briefly failing at the moment a slideshow starts, which needed a retry.
-- **Done**: every problem was solved. The author also notes that AI tools helped only a little with debugging; for now they're better at routine chores, while the core code still has to be written by hand.
+- **Done**: every problem was solved, and the author came away with a much deeper understanding of this technology.
 
 The full diary is available in the [original Simplified Chinese version](/version/introduction/pptcom3#技术交流).
 

@@ -61,7 +61,7 @@ title: PPT簡報小幫手 3
 - **早期階段**：改用 Running Object Table（ROT）尋找 PowerPoint 物件，即使相關登錄檔損壞也能找到；為放映視窗設計三級優先權（有 Application 與 ActivePresentation、有 SlideShowWindow、放映視窗處於啟用或焦點），據此動態重新綁定；事件註冊失敗時改為每 500 毫秒輪詢一次頁碼。
 - **Alpha 階段**：發現 COM 損壞往往是 WPS 與 Microsoft Office 混裝、位元數不同且安裝順序錯誤所致，ROT 取得的物件無法早期綁定。改用 `dynamic` 呼叫後，又花了大量時間處理屬性失效、無法取得視窗控制代碼（最後改用視窗標題與位置比對），以及 RCW 參考計數必須精確釋放、否則 PowerPoint 會一直卡在背景的問題。
 - **Beta 階段**：逐一處理各版本 WPS 的差異，例如放映視窗尺寸按投影片比例回傳、WPS 2019 不回傳視窗屬性、WPS 2013 自稱 Microsoft PowerPoint，以及進入放映瞬間屬性短暫失效需要重試。
-- **完美階段**：問題全部解決。作者也提到，期間嘗試讓 AI 協助除錯幫助有限，現階段 AI 更適合處理雜務，核心程式碼還是要靠自己。
+- **完美階段**：問題全部解決，作者也因此對這套技術有了更深的理解。
 
 完整手記請見[簡體中文原文](/version/introduction/pptcom3#技术交流)。
 
