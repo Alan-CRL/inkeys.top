@@ -53,6 +53,16 @@ Reuse Plume variables such as `--vp-c-brand`, `--vp-c-text-1`, `--vp-c-divider`,
 - Buttons in page content reuse the site button classes inside a `doc-actions` row (`site.css`; add `doc-actions--center` to center it). Internal targets use `<RouteLink to="/zh-tw/download" class="nh3-btn nh3-btn-primary">` so navigation stays in the SPA; external targets use `<a class="nh3-btn nh3-btn-primary no-icon" target="_blank" rel="noopener noreferrer">`. `no-icon` removes Plume's external-link arrow, and `.vp-doc a.nh3-btn` removes the body-link underline. Examples: `docs/version/inkeys3.md`, `docs/version/introduction/win7.md`.
 - Light/dark image pairs use the markdown-image mark syntax enabled in `config.ts`: `![alt](/dist-showcase/x-light.webp#light)` and `![alt](/dist-showcase/x-dark.webp#dark)` on consecutive lines of the same paragraph; this renders plain `<img>` tags with `data-mode` and no figure caption.
 
+### Link and community panels (`theme/components/Community/`)
+
+`docs/link.md` and `docs/community.md` keep only frontmatter, `##` headings and prose; the panels are components registered in `client.ts`: `<LinkRows group="contact|channels|thanks" />` (grouped list rows), `<ContributorGrid />` (author card + 4-column grid, 2 columns below 768px), `<SponsorGrid />`, and `<SponsorPanel>prose</SponsorPanel>` (prose passed as the default slot so it stays in the translatable Markdown). Established by task `12-04-link-community-relayout`.
+
+- Data lives once in `Community/data.ts` (links, author, contributors with role keys, sponsors with amounts, in display order). Adding a sponsor or contributor means editing this file only; names, numbers, domains and amounts are shown verbatim in every locale.
+- Interface text (row titles/descriptions, role names, author line, alt text) lives in `Community/copy.ts` as a `Partial<Record<Locale, CommunityCopy>>`; missing locales fall back to zh-CN through `useCommunityCopy()`.
+- Icons are inline single-colour SVGs in `Community/icons.ts` (`currentColor`). Do not use external favicons, `toolb.cn` or the iconify API on these pages.
+- Components sit inside `.vp-doc`, so `community.css` neutralises body styles with `.theme-plume .vp-doc a.cm-row`-level selectors (underline, weight) and `ul.cm-sponsors` (bullets, indent, `li + li` margin). Links carry `no-icon`, `target="_blank"`, `rel="noopener noreferrer"` and a `.sr-only` new-tab hint.
+- GitHub avatars go through `CommunityAvatar.vue`: on `error`, or when the SSR image already failed before hydration (`complete && naturalWidth === 0` checked in `onMounted`), it shows an initial-letter placeholder. Lazy images declare `width`/`height` so the panel does not collapse before loading (`/SettingSponsor.png` is 1300×920).
+
 ## Accessibility and Browser Behavior
 
 Preserve the accessibility patterns already present: meaningful image `alt` text, `aria-label` and `aria-expanded` for custom controls, `aria-hidden` for non-visual analytics markup, and `rel="noopener noreferrer"` for new-tab links. Browser-only setup belongs in mounted hooks, event handlers, or an explicit SSR guard.
