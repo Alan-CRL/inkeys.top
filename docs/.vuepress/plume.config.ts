@@ -167,6 +167,62 @@ export default defineThemeConfig({
           sidebarScrollbar: true, // 显示侧边栏滚动条
           sidebarCollapsed: true,
         },
+        // 插件开发文档（Inkeys 插件 SDK 的使用说明），目前只有简体中文。
+        // 繁中、英文以后照同样的结构加：页面放在 docs/zh-tw/plugin/、docs/en-us/plugin/，
+        // 在对应语言的 collections 里加同样的 doc 集合（侧栏写成 sidebar.ts 里的 zhTWPluginSidebar 等），并在 navbar.ts 里加入口。
+        // 在此之前，繁中、英文站不放“插件开发”的导航入口与集合；简体页面的镜像照常生成。
+        {
+          type: 'doc',
+          dir: '/plugin/',
+          title: '插件开发',
+          meta: {
+            tags: true, // 是否显示标签
+            readingTime: true, // 是否显示阅读时间估算
+            wordCount: true, // 是否显示字数统计
+          },
+          autoFrontmatter: {
+            title: true, // 自动生成标题
+            createTime: false, // 自动生成创建时间
+            permalink: false, // 自动生成永久链接
+          },
+          sidebar: [
+            { text: '概览', link: '/plugin/' },
+            {
+              text: '开始',
+              items: [
+                { text: '快速开始（C++）', link: '/plugin/quick-start' },
+                { text: '快速开始（C#）', link: '/plugin/quick-start-csharp' },
+                { text: 'C# SDK', link: '/plugin/csharp' },
+                { text: '示例', link: '/plugin/samples' },
+              ],
+            },
+            {
+              text: '基础',
+              items: [
+                { text: '清单 plugin.json', link: '/plugin/manifest' },
+                { text: '生命周期与线程', link: '/plugin/lifecycle' },
+                { text: '二进制接口规则', link: '/plugin/abi' },
+                { text: '安全与故障处理', link: '/plugin/safety' },
+                { text: '版本与兼容', link: '/plugin/versioning' },
+              ],
+            },
+            {
+              text: '宿主服务',
+              items: [
+                { text: '主栏组件', link: '/plugin/bar' },
+                { text: '设置项', link: '/plugin/settings' },
+                { text: '策略开关', link: '/plugin/policy' },
+              ],
+            },
+            {
+              items: [
+                { text: '给 AI 编程助手', link: '/plugin/ai' },
+              ],
+            },
+          ],
+          sidebarScrollbar: true,
+          sidebarCollapsed: false,
+        },
       ],
     },
     '/zh-tw/': {
@@ -210,6 +266,7 @@ export default defineThemeConfig({
           sidebarScrollbar: true,
           sidebarCollapsed: true,
         },
+        // 插件开发（/plugin/）暂无繁中译文，这里先不加集合；译文完成后照简体中文的集合结构加在这里。
       ],
     },
     '/en-us/': {
@@ -252,6 +309,7 @@ export default defineThemeConfig({
           sidebarScrollbar: true,
           sidebarCollapsed: true,
         },
+        // 插件开发（/plugin/）暂无英文译文，这里先不加集合；译文完成后照简体中文的集合结构加在这里。
       ],
     },
   },

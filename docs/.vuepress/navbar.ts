@@ -10,11 +10,13 @@ import { defineNavbarConfig } from 'vuepress-theme-plume'
 export const zhCNNavbar = defineNavbarConfig([
   { text: '下载', link: '/download' },
   { text: 'UInk 规范', link: '/standard/' },
+  { text: '插件开发', link: '/plugin/' },
   { text: '知识库', link: '/tutorial/tutorial' },
   { text: '社区', link: '/community' },
   { text: '链接', link: '/link' }
 ])
 
+// 插件开发（/plugin/）目前只有简体中文。繁中、英文有译文之后，在下面两份导航的规范之后加入口，链接写同一语言的路径（/zh-tw/plugin/、/en-us/plugin/）。
 export const zhTWNavbar = defineNavbarConfig([
   { text: '下載', link: '/zh-tw/download' },
   { text: 'UInk 規範', link: '/zh-tw/standard/' },
