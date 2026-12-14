@@ -10,7 +10,7 @@ import { defineNavbarConfig } from 'vuepress-theme-plume'
 export const zhCNNavbar = defineNavbarConfig([
   { text: '下载', link: '/download' },
   { text: 'UInk 规范', link: '/standard/' },
-  { text: '插件开发', link: '/plugin/' },
+  // 插件开发（/plugin/）暂不放进顶栏：SDK 还没公开，目前只能通过网址进入。公开时在这里加回 { text: '插件开发', link: '/plugin/' }。
   { text: '知识库', link: '/tutorial/tutorial' },
   { text: '社区', link: '/community' },
   { text: '链接', link: '/link' }
