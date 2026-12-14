@@ -53,16 +53,16 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 | --- | --- |
 | `IslandCaller.cpp` | 插件代码，只用 SDK 的 `plugin.hpp` |
 | `plugin.json` | 清单：顶层英文，`locales` 给出简体中文 |
-| `settings.json` | 两个设置项：点名人数（整数，1–10）、“IslandCaller 未运行时禁用按钮”（开关） |
+| `settings.json` | 一个设置项：点名人数（整数，1–10） |
 | `icons\call.svg` | 按钮图标，按主栏图标规范绘制 |
 | `NamedPipe.h` | 可取消的命名管道读写，归这个插件所有 |
 
 值得一读的地方：
 
 - **耗时请求放在自己的线程上。** 点名请求最多要等 5 秒，而 Inkeys 退出时只给插件 3 秒，所以点击回调只是启动一个 `std::jthread`，同一时间最多一个请求，在途时再点只记一条日志、不排队。
-- **退出时能取消阻塞的 I/O。** `OnShutdown` 先取消探测定时器，再 `request_stop()` 并 `join()`；管道读写接收 `stop_token`，收到停止请求后立即结束阻塞中的连接与读写，远在时限之内返回。`std::jthread` 成员放在类的最后，析构时最先停下后台线程。
+- **退出时能取消阻塞的 I/O。** `OnShutdown` 里 `request_stop()` 并 `join()`；管道读写接收 `stop_token`，收到停止请求后立即结束阻塞中的连接与读写，远在时限之内返回。`std::jthread` 成员放在类的最后，析构时最先停下后台线程。
 - **自己线程里的异常全部接住。** 后台线程的函数体包在 `try` / `catch (...)` 里，失败只写日志。
-- **用定时器跟随外部状态。** 开关打开时每 3 秒探测一次管道是否存在（不建立连接），据此 `SetEnabled`；只在状态变化时才通知 Inkeys。设置项改动时在 `OnSettingChanged` 里开关这个定时器；点名人数在每次点击时现读，不需要处理事件。
+- **只在需要时连接对方。** IslandCaller 的管道服务端很脆弱，所以插件不做任何周期探测，只在点名时连接；按钮始终可点，IslandCaller 没运行时点击只写一条警告。点名人数在每次点击时现读，不需要处理设置事件。
 - **按界面语言给文字。** 组件的名称与栏内文字按 `Language()` 取：`zh` 开头用中文，否则用英文。
 
 内置插件与第三方插件的区别只在装载方式：它不写 `INKEYS_PLUGIN_ENTRY`（`Inkeys.exe` 不导出这两个函数），而是由 Inkeys 的内置插件表通过 `inkeys::plugin::CreatePlugin<类>` 创建；清单、设置声明与图标以资源的形式嵌在 `Inkeys.exe` 里。其余流程——接口版本核对、工作线程、出错隔离、退出时限、设置项的存储位置（`Inkeys\Plugin\hickorytrail.islandcaller\Data\settings.json`）——与第三方插件完全相同。写第三方插件时照常用 `INKEYS_PLUGIN_ENTRY`。
