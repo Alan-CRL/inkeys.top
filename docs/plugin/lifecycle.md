@@ -101,7 +101,7 @@ void OnShutdown(const ShutdownContext&) override
 自己创建的线程有两条硬性要求（原因见[安全与故障处理](/plugin/safety)）：
 
 - 线程函数最外层接住所有 C++ 异常。
-- 在 `OnShutdown` 里通知它停止并等它结束，且整个过程不超过 `deadlineMs`。阻塞的 I/O 要能被取消，内置插件 IslandCaller 的做法见[示例](/plugin/samples#islandcaller)。
+- 在 `OnShutdown` 里通知它停止并等它结束，且整个过程不超过 `deadlineMs`。阻塞的 I/O 要能被取消，IslandCaller 插件的做法见[示例](/plugin/samples#islandcaller)。
 
 ## 任务与定时器
 

@@ -2,7 +2,7 @@
 title: 示例
 ---
 
-**四个可以读源码的完整例子：SDK 里 C++ 与 C# 两个版本的 Hello 示例，覆盖全部回调与服务；Inkeys 自带的 IslandCaller（C++），以及 SecRandom 闪抽插件（C#），两个真实在用的插件。**
+**四个可以读源码的完整例子：SDK 里 C++ 与 C# 两个版本的 Hello 示例，覆盖全部回调与服务；Inkeys 自带安装版的 IslandCaller（C++），以及 SecRandom 闪抽插件（C#），两个真实在用的插件。**
 
 ## Hello
 
@@ -45,17 +45,17 @@ Hello 同时是插件框架验收用的被测对象，所以带有几个“开�
 
 ## IslandCaller
 
-IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://github.com/HickoryTrail/IslandCaller) 的 IpcLite 命名管道随机抽取学生。它现在作为**内置插件**编译进 Inkeys，始终运行，不受第三方插件总开关影响；插件 ID `hickorytrail.islandcaller`。
+IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://github.com/HickoryTrail/IslandCaller) 的 IpcLite 命名管道随机抽取学生。插件 ID `hickorytrail.islandcaller`。它是**内置第三方插件**：Inkeys 带着它编译好的安装版，用户在插件页点“安装”后释放到 `Inkeys\Plugin\hickorytrail.islandcaller\`，之后与其他第三方插件完全一样（总开关、启用开关、故障处理、更新）；详情页还提供卸载与升级/降级，运行的始终是本地版本。
 
-源码位置：Inkeys 主仓库的 `Inkeys/Inkeys/Plugin/Builtin/IslandCaller/`。
+源码在独立的 IslandCaller 插件仓库（`src\`），编译打包后的插件目录由 Inkeys 主仓库的 `Inkeys/src/plugin/builtin/hickorytrail.islandcaller/` 收录。
 
 | 文件 | 内容 |
 | --- | --- |
-| `IslandCaller.cpp` | 插件代码，只用 SDK 的 `plugin.hpp` |
+| `src\IslandCaller.cpp` | 插件代码，只用 SDK 的 `plugin.hpp` |
 | `plugin.json` | 清单：顶层英文，`locales` 给出简体中文 |
 | `settings.json` | 一个设置项：点名人数（整数，1–10） |
 | `icons\call.svg` | 按钮图标，按主栏图标规范绘制 |
-| `NamedPipe.h` | 可取消的命名管道读写，归这个插件所有 |
+| `src\NamedPipe.h` | 可取消的命名管道读写，归这个插件所有 |
 
 值得一读的地方：
 
@@ -65,7 +65,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 - **只在需要时连接对方。** IslandCaller 的管道服务端很脆弱，所以插件不做任何周期探测，只在点名时连接；按钮始终可点，IslandCaller 没运行时点击只写一条警告。点名人数在每次点击时现读，不需要处理设置事件。
 - **按界面语言给文字。** 组件的名称与栏内文字按 `Language()` 取：`zh` 开头用中文，否则用英文。
 
-内置插件与第三方插件的区别只在装载方式：它不写 `INKEYS_PLUGIN_ENTRY`（`Inkeys.exe` 不导出这两个函数），而是由 Inkeys 的内置插件表通过 `inkeys::plugin::CreatePlugin<类>` 创建；清单、设置声明与图标以资源的形式嵌在 `Inkeys.exe` 里。其余流程——接口版本核对、工作线程、出错隔离、退出时限、设置项的存储位置（`Inkeys\Plugin\hickorytrail.islandcaller\Data\settings.json`）——与第三方插件完全相同。写第三方插件时照常用 `INKEYS_PLUGIN_ENTRY`。
+它就是一个普通的第三方插件：入口用 `INKEYS_PLUGIN_ENTRY`，按三种架构分别编译，清单的 `entry` 按架构写 DLL 路径；设置取值存在 `Inkeys\Plugin\hickorytrail.islandcaller\Data\settings.json`。
 
 ## C# 版 Hello
 

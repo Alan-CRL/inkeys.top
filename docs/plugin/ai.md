@@ -54,7 +54,7 @@ title: 给 AI 编程助手
 - 必填：`manifestVersion`（当前只能是 `1`）、`id`、`name`、`version`、`sdk`、`entry`。
 - 版本号一律 `x.y.z` 三段数字。`sdk` 填构建所用的 SDK 版本，当前为 `0.2.0`。
 - 作者写成数组 `authors`，1–8 项，每项 `{ "name": 必填, "email": 选填 }`。不要写单个字符串的 `author`。
-- 插件 ID：点分、至少两段，每段只含字母、数字、`-`、`_`，不超过 128 个字符；**不得以 `Inkeys.` 开头**，第一段不得是 `Component` 或 Windows 保留设备名（均不区分大小写）；不得与内置插件同名（当前为 `hickorytrail.islandcaller`）。
+- 插件 ID：点分、至少两段，每段只含字母、数字、`-`、`_`，不超过 128 个字符；**不得以 `Inkeys.` 开头**，第一段不得是 `Component` 或 Windows 保留设备名（均不区分大小写）；不得与内置插件同名（当前没有内置插件）。
 - `.vcxproj` 里的 `InkeysPluginId` 必须与 `plugin.json` 的 `id` 完全一致；插件目录名也必须等于 ID。
 - `entry`、`icon`、`settings` 里的路径相对插件目录，不得跳出目录。架构子目录名固定：Win32 → `bin/x86/`，x64 → `bin/x64/`，ARM64 → `bin/arm64/`。DLL 文件名等于工程名，改了工程名要同步改这里。
 - 插件自己的数据只写进数据目录（`DataDirectory()`，即插件目录下的 `Data\`），不要写到插件目录的其他位置，也不要写进 Inkeys 自己的目录。
