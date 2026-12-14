@@ -8,7 +8,7 @@ title: 给 AI 编程助手
 
 以下内容写给 AI 编程助手。
 
-你在做的事通常是：基于 Inkeys 插件 SDK 的模板或示例，编写、修改一个 Inkeys 插件。C++ 插件从 `templates\cpp\PluginTemplate`（空白模板）或 `samples\cpp\Hello`（示例）开始；C# 插件从 `dotnet new inkeys-plugin` 生成的工程或 `dotnet\samples\Hello` 开始，另外遵守第 8 节。下面的规则都是**硬性要求**。违反它们的后果通常是 Inkeys 进程崩溃或内存被写坏，而不是一条可以捕获的错误。
+你在做的事通常是：基于 Inkeys 插件 SDK 的模板或示例，编写、修改一个 Inkeys 插件。C++ 插件从 `templates\cpp\PluginTemplate`（空白模板）或 `samples\cpp\Hello`（示例）开始；C# 插件从 `dotnet new inkeys-plugin` 生成的工程或 `samples\csharp\Hello` 开始，另外遵守第 8 节。下面的规则都是**硬性要求**。违反它们的后果通常是 Inkeys 进程崩溃或内存被写坏，而不是一条可以捕获的错误。
 
 背景：插件 DLL 加载在 Inkeys 进程内，与 Inkeys 共享地址空间和进程堆，但**不共享** C++ 运行库、STL 实现与异常机制。Inkeys 与插件之间唯一的约定是 SDK 的 `include\inkeys\plugin\abi.h`。当前接口版本 `0.2.0`。
 

@@ -47,7 +47,7 @@ Hello 同时是插件框架验收用的被测对象，所以带有几个“开�
 
 IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://github.com/HickoryTrail/IslandCaller) 的 IpcLite 命名管道随机抽取学生。插件 ID `hickorytrail.islandcaller`。它是**内置第三方插件**：Inkeys 带着它编译好的安装版，用户在插件页点“安装”后释放到 `Inkeys\Plugin\hickorytrail.islandcaller\`，之后按第三方插件运行（启用开关、故障处理、更新），只是不受第三方插件总开关影响；详情页还提供卸载与升级/降级，运行的始终是本地版本。
 
-源码在独立的插件仓库 [Alan-CRL/InkeysPlugin-IslandCaller](https://github.com/Alan-CRL/InkeysPlugin-IslandCaller)（`src\`），编译打包后的插件目录由 Inkeys 主仓库的 `Inkeys/src/plugin/builtin/hickorytrail.islandcaller/` 收录。使用前提：ClassIsland 与 2.1.0.4 或更高版本的 IslandCaller，并开启 IpcLite。
+源码在独立的插件仓库 [InkeysPlugin/InkeysPlugin-IslandCaller](https://github.com/InkeysPlugin/InkeysPlugin-IslandCaller)（`src\`），编译打包后的插件目录由 Inkeys 主仓库的 `Inkeys/src/plugin/builtin/hickorytrail.islandcaller/` 收录。使用前提：ClassIsland 与 2.1.0.4 或更高版本的 IslandCaller，并开启 IpcLite。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -70,7 +70,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 
 ## C# 版 Hello
 
-位置：SDK 仓库 `dotnet/samples/Hello`。插件 ID `example.hello.csharp`，与 C++ 版逐项对等：两个主栏组件、九种设置项、两个策略开关文件，以及同样的故障开关文件。
+位置：SDK 仓库 `samples/csharp/Hello`，与 C++ 版的 `samples/cpp/Hello` 并列。插件 ID `example.hello.csharp`，与 C++ 版逐项对等：两个主栏组件、九种设置项、两个策略开关文件，以及同样的故障开关文件。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -80,7 +80,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 | `settings.json` | 与 C++ 版相同的设置项声明（放在工程目录下即自动复制） |
 | `Properties\launchSettings.json` | 调试启动配置 `Inkeys` |
 
-运行：先在 SDK 的 `dotnet\` 目录 `dotnet pack src\Inkeys.Plugin -c Release`，示例经 `dotnet\nuget.config` 的本机包源取到它；然后在示例目录 `dotnet build`，按[快速开始（C#）](/plugin/quick-start-csharp#_7-调试)配置 `INKEYS_DEBUG_EXE` 后 `dotnet run --launch-profile Inkeys`。生成之后的插件目录在 `out\<配置>\example.hello.csharp\`。
+运行：先在 SDK 的 `dotnet\` 目录 `dotnet pack src\Inkeys.Plugin -c Release`，示例经 `samples\csharp\nuget.config` 的本机包源（指向 `dotnet\artifacts\packages`）取到它；然后在示例目录 `dotnet build`，按[快速开始（C#）](/plugin/quick-start-csharp#_7-调试)配置 `INKEYS_DEBUG_EXE` 后 `dotnet run --launch-profile Inkeys`。生成之后的插件目录在 `out\<配置>\example.hello.csharp\`。
 
 开关文件与 C++ 版相同，下面几个的行为不同或是 C# 版独有：
 
@@ -94,7 +94,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 
 SecRandom 闪抽在主栏上放一个“闪抽”按钮，点击后通过 [SecRandom](https://github.com/SECTL/SecRandom) 的自动化 IPC 让它执行一次快速抽取。它是一个 C# 插件，插件 ID `sectl.secrandom`，许可证 GPL-3.0-only。与 IslandCaller 一样是**内置第三方插件**：Inkeys 带着它的安装版（托管程序集三种架构共用一份），用户在插件页点“安装”后释放到 `Inkeys\Plugin\sectl.secrandom\`，详情页同样提供卸载与升级/降级。
 
-源码位置：[Alan-CRL/InkeysPlugin-SecRandom](https://github.com/Alan-CRL/InkeysPlugin-SecRandom)（与 SDK 仓库并排放在同一目录下时，本机包源 `..\SDK\dotnet\artifacts\packages` 直接可用）。作者 AlanCRL、黎泽懿_Aionflux。
+源码位置：[InkeysPlugin/InkeysPlugin-SecRandom](https://github.com/InkeysPlugin/InkeysPlugin-SecRandom)（与 SDK 仓库并排放在同一目录下时，本机包源 `..\SDK\dotnet\artifacts\packages` 直接可用）。作者 AlanCRL、黎泽懿_Aionflux。
 
 | 文件 | 内容 |
 | --- | --- |
