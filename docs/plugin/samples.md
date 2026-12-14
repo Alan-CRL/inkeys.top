@@ -2,7 +2,7 @@
 title: 示例
 ---
 
-**四个可以读源码的完整例子：SDK 里 C++ 与 C# 两个版本的 Hello 示例，覆盖全部回调与服务；Inkeys 自带安装版的 IslandCaller（C++），以及 SecRandom 闪抽插件（C#），两个真实在用的插件。**
+**四个可以读源码的完整例子：SDK 里 C++ 与 C# 两个版本的 Hello 示例，覆盖全部回调与服务；Inkeys 自带安装版的 IslandCaller（C++）与 SecRandom 闪抽（C#），两个真实在用的插件。**
 
 ## Hello
 
@@ -45,7 +45,7 @@ Hello 同时是插件框架验收用的被测对象，所以带有几个“开�
 
 ## IslandCaller
 
-IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://github.com/HickoryTrail/IslandCaller) 的 IpcLite 命名管道随机抽取学生。插件 ID `hickorytrail.islandcaller`。它是**内置第三方插件**：Inkeys 带着它编译好的安装版，用户在插件页点“安装”后释放到 `Inkeys\Plugin\hickorytrail.islandcaller\`，之后与其他第三方插件完全一样（总开关、启用开关、故障处理、更新）；详情页还提供卸载与升级/降级，运行的始终是本地版本。
+IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://github.com/HickoryTrail/IslandCaller) 的 IpcLite 命名管道随机抽取学生。插件 ID `hickorytrail.islandcaller`。它是**内置第三方插件**：Inkeys 带着它编译好的安装版，用户在插件页点“安装”后释放到 `Inkeys\Plugin\hickorytrail.islandcaller\`，之后按第三方插件运行（启用开关、故障处理、更新），只是不受第三方插件总开关影响；详情页还提供卸载与升级/降级，运行的始终是本地版本。
 
 源码在独立的 IslandCaller 插件仓库（`src\`），编译打包后的插件目录由 Inkeys 主仓库的 `Inkeys/src/plugin/builtin/hickorytrail.islandcaller/` 收录。
 
@@ -91,7 +91,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 
 ## SecRandom 闪抽
 
-SecRandom 闪抽在主栏上放一个“闪抽”按钮，点击后通过 [SecRandom](https://github.com/SECTL/SecRandom) 的自动化 IPC 让它执行一次快速抽取。它是一个第三方 C# 插件，插件 ID `sectl.secrandom`，许可证 GPL-3.0-only。
+SecRandom 闪抽在主栏上放一个“闪抽”按钮，点击后通过 [SecRandom](https://github.com/SECTL/SecRandom) 的自动化 IPC 让它执行一次快速抽取。它是一个 C# 插件，插件 ID `sectl.secrandom`，许可证 GPL-3.0-only。与 IslandCaller 一样是**内置第三方插件**：Inkeys 带着它的安装版（托管程序集三种架构共用一份），用户在插件页点“安装”后释放到 `Inkeys\Plugin\sectl.secrandom\`，详情页同样提供卸载与升级/降级。
 
 源码位置：SecRandom 插件仓库（与 SDK 仓库并排放在同一目录下时，本机包源 `..\SDK\dotnet\artifacts\packages` 直接可用）。
 

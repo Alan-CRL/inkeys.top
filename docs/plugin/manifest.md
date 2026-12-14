@@ -83,7 +83,7 @@ title: 清单 plugin.json
 
 `Inkeys\Plugin\` 下与内置插件同 ID（不区分大小写）的目录**不会加载**，插件页显示“与内置插件同名”；以开发方式加载同样会被拒绝。这类目录里 `Data\settings.json` 的设置取值会被内置插件沿用。
 
-当前没有内置插件。IslandCaller（`hickorytrail.islandcaller`）是内置第三方插件：Inkeys 只带它的安装版，装好后是普通的第三方插件，不受这一条限制。
+当前没有内置插件。IslandCaller（`hickorytrail.islandcaller`）与 SecRandom 闪抽（`sectl.secrandom`）是内置第三方插件：Inkeys 只带它们的安装版，装好后按第三方插件运行，不受这一条限制。
 
 ## 作者 `authors`
 
