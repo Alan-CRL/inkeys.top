@@ -47,7 +47,7 @@ Hello 同时是插件框架验收用的被测对象，所以带有几个“开�
 
 IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://github.com/HickoryTrail/IslandCaller) 的 IpcLite 命名管道随机抽取学生。插件 ID `hickorytrail.islandcaller`。它是**内置第三方插件**：Inkeys 带着它编译好的安装版，用户在插件页点“安装”后释放到 `Inkeys\Plugin\hickorytrail.islandcaller\`，之后按第三方插件运行（启用开关、故障处理、更新），只是不受第三方插件总开关影响；详情页还提供卸载与升级/降级，运行的始终是本地版本。
 
-源码在独立的 IslandCaller 插件仓库（`src\`），编译打包后的插件目录由 Inkeys 主仓库的 `Inkeys/src/plugin/builtin/hickorytrail.islandcaller/` 收录。
+源码在独立的插件仓库 [Alan-CRL/InkeysPlugin-IslandCaller](https://github.com/Alan-CRL/InkeysPlugin-IslandCaller)（`src\`），编译打包后的插件目录由 Inkeys 主仓库的 `Inkeys/src/plugin/builtin/hickorytrail.islandcaller/` 收录。使用前提：ClassIsland 与 2.1.0.4 或更高版本的 IslandCaller，并开启 IpcLite。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -55,6 +55,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 | `plugin.json` | 清单：顶层英文，`locales` 给出简体中文 |
 | `settings.json` | 一个设置项：点名人数（整数，1–10） |
 | `icons\call.svg` | 按钮图标，按主栏图标规范绘制 |
+| `icon.png` | 插件图标（清单的 `icon`），插件页显示 |
 | `src\NamedPipe.h` | 可取消的命名管道读写，归这个插件所有 |
 
 值得一读的地方：
@@ -93,7 +94,7 @@ IslandCaller 在主栏上放一个点名按钮，通过 [IslandCaller](https://g
 
 SecRandom 闪抽在主栏上放一个“闪抽”按钮，点击后通过 [SecRandom](https://github.com/SECTL/SecRandom) 的自动化 IPC 让它执行一次快速抽取。它是一个 C# 插件，插件 ID `sectl.secrandom`，许可证 GPL-3.0-only。与 IslandCaller 一样是**内置第三方插件**：Inkeys 带着它的安装版（托管程序集三种架构共用一份），用户在插件页点“安装”后释放到 `Inkeys\Plugin\sectl.secrandom\`，详情页同样提供卸载与升级/降级。
 
-源码位置：SecRandom 插件仓库（与 SDK 仓库并排放在同一目录下时，本机包源 `..\SDK\dotnet\artifacts\packages` 直接可用）。
+源码位置：[Alan-CRL/InkeysPlugin-SecRandom](https://github.com/Alan-CRL/InkeysPlugin-SecRandom)（与 SDK 仓库并排放在同一目录下时，本机包源 `..\SDK\dotnet\artifacts\packages` 直接可用）。作者 AlanCRL、黎泽懿_Aionflux。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -102,6 +103,7 @@ SecRandom 闪抽在主栏上放一个“闪抽”按钮，点击后通过 [SecRa
 | `plugin.json` | 清单：顶层英文，`locales` 给出简体中文；`entry` 为 `bin/dotnet/SecRandom.InkeysPlugin.dll` |
 | `settings.json` | 一个设置项：“SecRandom 未运行时禁用按钮”（开关，默认开） |
 | `icons\quick-draw.svg` | 按钮图标 |
+| `icon.png` | 插件图标（清单的 `icon`），插件页显示 |
 | `nuget.config` | 本机包源 |
 
 使用前提：桌面版 SecRandom 3.2.0 或更高版本，开启了自动化 IPC，与 Inkeys 在同一台电脑、同一用户下运行；以及 C# 插件的系统要求（Windows 10 或更高版本、.NET 10 运行时）。
