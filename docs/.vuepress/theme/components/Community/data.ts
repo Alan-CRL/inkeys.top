@@ -71,6 +71,7 @@ export const SPONSORS: Sponsor[] = [
   { name: '郑子杰', amount: 'CNY 151.2' },
   { name: 'bin', amount: 'CNY 100' },
   { name: '路人甲', amount: 'CNY 100' },
+  { name: 'Colorful_Clay', amount: 'CNY 100' },
   { name: '启幕', amount: 'CNY 66' },
   { name: 'B站游大伟', amount: 'CNY 20' },
   { name: 'HettyBig', amount: 'CNY 20' },
